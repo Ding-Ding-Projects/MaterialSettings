@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Material Settings Builder</title>
+  <link rel="stylesheet" href="builder.css">
+  <script defer src="builder.js"></script>
+</head>
+<body>
+  <header>
+    <img src="mark.svg" alt="" width="40" height="40">
+    <strong>Material Settings</strong>
+    <select aria-label="Language / 語言" id="language">
+      <option value="en">English</option><option value="hk">廣東話</option><option value="both">English + 廣東話</option>
+    </select>
+  </header>
+  <main>
+    <h1 data-label="title">Build workspace</h1>
+    <p id="version"></p>
+    <section id="source">
+      <h2 id="sourceName"></h2>
+      <code id="revision"></code>
+      <p id="folder"></p>
+      <div class="controls">
+        <button id="browse" data-label="browse"></button>
+        <button id="bundled" data-label="bundled"></button>
+      </div>
+    </section>
+    <p id="notice" role="alert"></p>
+    <div class="columns">
+      <section>
+        <h2 data-label="actions"></h2>
+        <div class="action">
+          <button class="primary" data-action="build"></button>
+          <p data-label="explainBuild"></p>
+        </div>
+        <div class="action">
+          <button data-action="run"></button>
+          <p data-label="explainRun"></p>
+        </div>
+        <div class="action">
+          <button data-action="installer"></button>
+          <p data-label="explainPackage"></p>
+          <label id="publishOption" hidden><input type="checkbox" id="publish"><span data-label="explainPublish"></span></label>
+        </div>
+      </section>
+      <section>
+        <h2 data-label="queue"></h2>
+        <p id="status" role="status"></p>
+        <progress aria-label="Running / 執行中" hidden></progress>
+        <div id="jobs"></div>
+        <button id="resume" data-label="resume" hidden></button>
+      </section>
+    </div>
+    <section>
+      <h2 data-label="recent"></h2>
+      <div id="history"></div>
+    </section>
+  </main>
+</body>
+</html>

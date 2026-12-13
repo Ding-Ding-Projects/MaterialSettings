@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fff,#1b2923);
+  --soft: light-dark(#e6f1eb,#2d4137);
+  --ink: light-dark(#152d24,#effaf4);
+  --muted: light-dark(#4e6257,#b9c9c0);
+  --rule: light-dark(#d8e6dc,#3a4d41);
+  --action: light-dark(#106447,#98dfb8);
+  --on-action: light-dark(#fff,#103523);
+  --warning: light-dark(#8b390d,#ffbc8a);
+  background: light-dark(#f4f8f5,#101a16);
+  color: var(--ink);
+  accent-color: var(--action);
+  font: 16px/1.5 'Segoe UI Variable','Segoe UI','Microsoft JhengHei',sans-serif;
+  overflow-wrap: anywhere;
+}
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+header,.controls,label { display: flex; align-items: center; gap: 12px }
+header { padding: 12px 4%; background: var(--surface); border-bottom: 1px solid var(--rule) }
+header strong { font-size: 1.2rem; line-height: 1.2; letter-spacing: -.03em }
+select { margin-left: auto; max-width: 50% }
+main { margin: auto; width: min(92%, 1100px); padding: 28px 0 40px }
+h1 { font-weight: 650; line-height: 1.15; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.03em }
+h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: 12px }
+p,code { color: var(--muted); font-size: .94rem; margin-top: 6px }
+code { font-family: Consolas,monospace }
+section { padding: 24px; margin-top: 18px; border-radius: 24px; background: var(--surface); border: 1px solid var(--rule) }
+#source { background: var(--soft); border-color: transparent }
+#source h2 { margin-bottom: 2px }
+.controls { flex-wrap: wrap; margin-top: 16px }
+.controls button { background: var(--surface) }
+button,select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--action);
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 28px;
+  padding: 10px 20px;
+  cursor: pointer;
+  min-height: 48px;
+}
+button:hover,select:hover { border-color: var(--action) }
+button:disabled { opacity: .6; cursor: default }
+button.primary { background: var(--action); color: var(--on-action); position: relative; overflow: hidden }
+button.primary:not(:disabled)::after {
+  content:''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg,transparent 35%,#fff5,transparent 65%);
+  animation: shine 7s infinite;
+}
+@keyframes shine { 0% { transform: translateX(-110%) } 20%,100% { transform: translateX(110%) } }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+.action + .action, .record + .record { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule) }
+#notice,.warning { color: var(--warning); font-weight: 600 }
+#notice:empty { display: none }
+#jobs:not(:empty),#resume,label,.record button { margin-top: 12px }
+.record strong, .record code { display: block }
+input { width: 22px; height: 22px; flex: none }
+label { min-height: 48px; cursor: pointer }
+progress { height: 10px; width: 100% }
+@media (max-width: 740px) {
+  .columns { grid-template-columns: 1fr; gap: 0 }
+  section { padding: 18px }
+  header { flex-wrap: wrap }
+  header strong { font-size: 1rem }
+  select { padding-inline: 10px }
+}
+@media (prefers-reduced-motion: reduce) { button.primary::after { animation: none } }
+@media (forced-colors: active) { button,select { border-color: ButtonText } }
