@@ -108,7 +108,7 @@ async function main() {
           electronVersion:require('./package.json').devDependencies.electron,
           directories:{output:result}, asar:true, npmRebuild:false,
           artifactName:'MaterialSettings-' + product + '.exe',
-          win:{signAndEditExecutable:false},
+          win:{icon:path.join(root,'artifacts','Settings.ico'), signExecutable:false},
           portable:{requestExecutionLevel:'user'}
         }
       });

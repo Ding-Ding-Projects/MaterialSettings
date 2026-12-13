@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   package:
-    if: github.repository == 'Ding-Ding-Projects/MaterialSettings'
+    # A deleted ref has no new source to package. Its event can point to main instead.
+    if: github.repository == 'Ding-Ding-Projects/MaterialSettings' && github.event.deleted != true
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
