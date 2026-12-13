@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace MaterialSettings.Display;
 
 internal sealed record ScreenInfo(string Source, int X, int Y, int Width, int Height, int Rate,
-    int Bits, int Rotation, bool Primary, Dictionary<PixelSize, SortedSet<int>> Modes)
+    int Bits, int Rotation, bool Primary, Dictionary<PixelSize, SortedSet<int>> Modes, string? OutputSet = null)
 {
     public PixelSize Resolution => new(Width, Height);
 }
@@ -63,9 +63,26 @@ internal static class DisplayInventory
         }
     }
 
+    // A display name can be reused after a hot plug. Include the active monitor
+    // interfaces on the same desktop source, including multiple mirrored outputs.
+    private static string? ActiveOutputs(string source)
+    {
+        var ids = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < 64; i++)
+        {
+            var monitor = new Device { Size = Marshal.SizeOf<Device>() };
+            if (!EnumDisplayDevicesW(source, i, ref monitor, 1))
+                return ids.Count == 0 ? null : string.Join("\n", ids);
+            if ((monitor.State & 1) == 0) continue;
+            if (string.IsNullOrWhiteSpace(monitor.Id) || monitor.Id.Length >= 127 || !ids.Add(monitor.Id))
+                return null;
+        }
+        return null;
+    }
+
     internal static int? CheckMode(ScreenInfo screen, PixelSize size, int rate)
     {
-        if (string.IsNullOrWhiteSpace(screen.Source) ||
+        if (string.IsNullOrWhiteSpace(screen.Source) || screen.OutputSet == null ||
             !screen.Modes.TryGetValue(size, out var rates) || !rates.Contains(rate)) return null;
         var active = new Mode { Size = 220 };
         if (!EnumDisplaySettingsW(screen.Source, -1, ref active) || active.X != screen.X ||
@@ -81,7 +98,9 @@ internal static class DisplayInventory
                 mode.Size != 220 || mode.DriverExtra != 0 || (mode.Fields & required) != required)
                 continue;
             var candidate = mode;
-            return ChangeDisplaySettingsExW(screen.Source, ref candidate, IntPtr.Zero, CDS_TEST, IntPtr.Zero);
+            if (ActiveOutputs(screen.Source) != screen.OutputSet) return null;
+            int result = ChangeDisplaySettingsExW(screen.Source, ref candidate, IntPtr.Zero, CDS_TEST, IntPtr.Zero);
+            return ActiveOutputs(screen.Source) == screen.OutputSet ? result : null;
         }
         return null;
     }
@@ -105,7 +124,7 @@ internal static class DisplayInventory
                 rates.Add(mode.Rate);
             }
             result.Add(new(device.Name, current.X, current.Y, current.Width, current.Height,
-                current.Rate, current.Bits, current.Rotation, (device.State & 4) != 0, modes));
+                current.Rate, current.Bits, current.Rotation, (device.State & 4) != 0, modes, ActiveOutputs(device.Name)));
         }
         return result;
     }

@@ -50,8 +50,13 @@ internal static class Program
         try { Devices.UsageWindow.ForDays(change,2); }
         catch(ArgumentOutOfRangeException) { invalid=true; }
         Check(invalid,"only supported usage periods");
+        var hd=new Display.PixelSize(1920,1080);
+        Check(hd.Aspect=="16:9" && hd.Pixels==2073600 && hd.SameAspect(new(1280,720)),"HD mode dimensions");
+        Check(new Display.PixelSize(1366,768).Aspect=="683:384" && !hd.SameAspect(new(1366,768)),"exact aspect ratios");
         var black=System.Windows.Media.Colors.Black;
         var white=System.Windows.Media.Colors.White;
+        Check(Display.FilterPreview.Transform(white,Display.FilterPreview.Effect.Invert,1)==black,"invert white");
+        Check(Display.FilterPreview.Transform(white,Display.FilterPreview.Effect.Warm,0)==white,"zero strength");
         Check(Math.Abs(Display.ColorContrast.Ratio(black,white)-21)<.0001,"black and white contrast");
         Check(Display.ColorContrast.Ratio(white,white)==1,"identical color contrast");
         Check(Display.ColorContrast.On(white)==black && Display.ColorContrast.On(black)==white,

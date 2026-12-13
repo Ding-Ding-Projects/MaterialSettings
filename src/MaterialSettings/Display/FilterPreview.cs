@@ -33,6 +33,7 @@ internal static class FilterPreview
         filters.ItemsSource = new[] { ui.T("Grayscale", "灰階"), ui.T("Inverted", "反轉色彩"),
             ui.T("Inverted grayscale", "反轉灰階") };
         filters.SelectedIndex = 0;
+        AutomationProperties.SetAutomationId(filters,"FilterType");
         var strength = new Slider
         {
             Minimum = 0, Maximum = 100, Value = night ? 60 : 100,
@@ -45,6 +46,7 @@ internal static class FilterPreview
         var comparison = new UniformGrid { Columns = ui.Narrow ? 1 : 2 };
         var original = Picture(ui.T("Original", "原圖"), out var originalImage);
         var adjusted = Picture(ui.T("Preview", "預覽"), out var previewImage);
+        AutomationProperties.SetAutomationId(strength,"FilterStrength");
         originalImage.Source = Landscape(Effect.Warm, 0);
         comparison.Children.Add(original);
         comparison.Children.Add(adjusted);
@@ -72,6 +74,7 @@ internal static class FilterPreview
         reset.Click += (_, _) =>
         {
             filters.SelectedIndex = 0;
+        AutomationProperties.SetAutomationId(filters,"FilterType");
             strength.Value = night ? 60 : 100;
         };
         Redraw();

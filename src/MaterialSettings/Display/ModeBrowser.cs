@@ -38,6 +38,8 @@ internal static class ModeBrowser
         string rateLabel = ui.T("Refresh rate", "更新率");
         var sizes = Picker(sizeLabel);
         var rates = Picker(rateLabel);
+        AutomationProperties.SetAutomationId(sizes,"DisplayResolutionPreview");
+        AutomationProperties.SetAutomationId(rates,"DisplayRatePreview");
         sizes.ItemsSource = screen.Modes.Keys.OrderByDescending(s => s.Pixels)
             .ThenByDescending(s => s.Width).ToArray();
         var graphics = new UniformGrid { Columns = 2 };
@@ -45,6 +47,8 @@ internal static class ModeBrowser
         var timing = Note("");
         var check = ActionButton(ui.T("Check compatibility", "檢查相容性"));
         var result = Label("");
+        AutomationProperties.SetAutomationId(check,"CheckDisplayMode");
+        AutomationProperties.SetAutomationId(result,"DisplayModeVerdict");
         AutomationProperties.SetLiveSetting(result, AutomationLiveSetting.Polite);
         int[] frequencies = [];
 
