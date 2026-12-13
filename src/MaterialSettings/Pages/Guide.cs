@@ -9,8 +9,8 @@ public partial class MainWindow
         Heading(T("Help & shortcuts","說明同快捷鍵"),VersionLabel);
         Add(SectionLabel(T("Try a task","試下呢啲操作")));
         Add(Group([
-            ActionRow("\uE767",T("Adjust sound","調校聲音"),T("Choose Output volume, move the slider, then release to apply. The displayed value comes from the endpoint.",
-                "移動輸出音量滑桿，放手就會套用。畫面顯示嘅數值會由音效裝置讀返。"),()=>Navigate("sound")),
+            ActionRow("\uE767",T("Adjust sound","調校聲音"),T("Choose Output volume, move the slider, then choose Apply. The displayed value comes from the endpoint.",
+                "移動輸出音量滑桿，然後揀套用。畫面顯示嘅數值會由音效裝置讀返。"),()=>Navigate("sound")),
             ActionRow("\uE7F4",T("Check your displays","檢查顯示器"),T("Select a screen to inspect the layout. Use Windows to apply a resolution with a recovery countdown.",
                 "揀一個螢幕睇版面配置。用 Windows 變更解像度，倒數期間可以還原。"),()=>Navigate("display")),
             ActionRow("\uE718",T("Pin a setting","釘選設定"),T("Add your most-used pages to Home or remove a pin without changing the setting.","將常用頁面加到首頁，或者取消釘選，唔會影響設定本身。"),PickPins),

@@ -125,6 +125,7 @@ internal sealed class WindowChecks(MainWindow window, string output)
         {
             AssertId("Heading","Home"); await Snapshot("resumed"); return;
         }
+        await CheckAssistiveRange();
         await Snapshot("welcome");
         await Invoke("Language.Bilingual");
         await Snapshot("language");
@@ -169,6 +170,27 @@ internal sealed class WindowChecks(MainWindow window, string output)
         await Snapshot("preferences");
         await Invoke("Nav.home");
         await Snapshot("complete");
+    }
+
+    private async Task CheckAssistiveRange()
+    {
+        int written=0, draft=0;
+        var fake=new Platform.SystemSetting("fixture","sound","Level","音量","","",0,100,1,"%",()=>40,v=>written=v);
+        var editor=Presentation.PendingRange.Create(fake,40,"Level","Apply",v=>draft=v,v=>{fake.Write(v);return Task.CompletedTask;},false);
+        var layer=(Grid)_root;
+        layer.Children.Add(editor);
+        try
+        {
+            await Settle(55);
+            var slider=(Slider)editor.Children[0];
+            var range=(IRangeValueProvider)new SliderAutomationPeer(slider).GetPattern(PatternInterface.RangeValue)!;
+            range.SetValue(62);
+            await Settle(60);
+            Assert(written==0 && draft==62 && ((Button)editor.Children[1]).IsEnabled,"UI Automation changes only the draft");
+            await Invoke("Apply.fixture",80);
+            Assert(written==62,"Explicit Apply commits an assistive slider draft");
+        }
+        finally { layer.Children.Remove(editor); }
     }
 
     private async Task NavigateThroughSearch(string id,string title)

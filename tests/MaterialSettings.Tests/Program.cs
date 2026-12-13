@@ -148,6 +148,19 @@ internal static class Program
         Check((await service.ApplyAsync(c with { Write=_=>throw new UnauthorizedAccessException() },50,55)) is
             { State: ChangeState.Failed, Value:50 },"failed writes retain confirmed state");
         Check((await service.ReadAsync(c with {Read=()=>throw new NotSupportedException()})).Value==null,"missing device");
+        string selected = "A";
+        int targetWrites = 0;
+        var keyed = c with { Bind=()=>
+        {
+            string original = selected;
+            return new BoundSetting(original,()=>50,v=>{ if (original!=selected) throw new InvalidOperationException();targetWrites++; });
+        }};
+        Reading baseline = await service.ReadAsync(keyed);
+        selected="B";
+        Check((await service.ApplyAsync(keyed,baseline,51)).State==ChangeState.Conflict && targetWrites==0,
+            "matching values from another target do not authorize an update");
+        Check((await service.ApplyAsync(keyed,50,51)).State==ChangeState.Conflict && targetWrites==0,
+            "numeric-only callers cannot write a bound control");
         var pair=await Task.WhenAll(service.ApplyAsync(c,50,57),service.ApplyAsync(c,50,58));
         Check(pair.Count(r=>r.State==ChangeState.Confirmed)==1 && pair.Count(r=>r.State==ChangeState.Conflict)==1,"serialize competing writes");
     }

@@ -23,6 +23,7 @@
     <PathMap>$(MSBuildProjectDirectory)=/src/MaterialSettings</PathMap>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MaterialSettings.Tests" />
     <PackageReference Include="System.Management" Version="9.0.0" />
     <AssemblyMetadata Include="Revision" Value="$(SourceRevisionId)" />
     <AssemblyMetadata Include="Updated" Value="$(SourceUpdated)" />

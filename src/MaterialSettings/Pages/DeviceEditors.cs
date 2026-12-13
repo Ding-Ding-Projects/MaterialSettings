@@ -25,7 +25,7 @@ public partial class MainWindow
         bool slider = setting.Choices == null && !timeout && setting.Maximum - setting.Minimum > 1;
         var row = Pair(words,host, (_narrow && (timeout || slider || setting.Choices != null)) || shortForm && slider)
             .Space(18,shortForm ? 10 : 15,18,shortForm ? 10 : 15);
-        int? last = null;
+        Reading? last = null;
         bool busy = false;
         int seq = 0;
         string Format(int value)
@@ -46,10 +46,10 @@ public partial class MainWindow
 
         async Task Change(int requested)
         {
-            if (busy || last is not int expected || _start.ReadOnly || requested == expected) return;
+            if (busy || last?.Value is not int expected || _start.ReadOnly || requested == expected) return;
             busy = true; host.IsEnabled = false; seq++;
             result.Text = T("Applying…","套用緊…");
-            var reply = await _device.ApplyAsync(setting, expected, requested);
+            var reply = await _device.ApplyAsync(setting, last, requested);
             busy = false;
             if (!row.IsLoaded) return;
             Show(reply);
@@ -75,10 +75,10 @@ public partial class MainWindow
         }
         void Show(Reading reading)
         {
-            last = reading.Value;
+            last = reading;
             host.IsEnabled = true;
             result.Paint(TextBlock.ForegroundProperty,"Secondary");
-            if (last is not int value)
+            if (last.Value is not int value)
             {
                 result.Text = T("Unavailable on this device","呢部裝置暫時用唔到");
                 host.Content = IconButton("\uE72C",T("Read again","再讀取"), async () => await Read());
@@ -106,24 +106,20 @@ public partial class MainWindow
             else if (!slider) editor = Switch(title,value == 1,async on=>await Change(on?1:0));
             else
             {
-                var line = new Slider { Minimum=setting.Minimum, Maximum=setting.Maximum, Value=value,
-                    TickFrequency=setting.Step, IsSnapToTickEnabled=true, SmallChange=setting.Step, IsMoveToPointEnabled=true,
-                    LargeChange=Math.Max(1,(setting.Maximum - setting.Minimum)/10), VerticalAlignment=VerticalAlignment.Center,
-                    MinHeight=34 }.Named(title);
-                if (!_narrow && !shortForm) line.Width=220;
-                line.ValueChanged += (_,_) => result.Text = Format((int)line.Value);
-                line.PreviewMouseLeftButtonUp += async (_,_)=>await Change((int)line.Value);
-                line.PreviewKeyUp += async (_,e)=> { if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageDown or Key.PageUp) await Change((int)line.Value); };
-                line.TouchUp += async (_,_)=>await Change((int)line.Value);
-                editor = line;
+                editor = PendingRange.Create(setting,value,title,T("Apply","套用"),draft =>
+                {
+                    result.Text = draft == value ? Format(value)
+                        : T("Current","目前") + "  " + Format(value) + "   ·   " + T("Proposed","建議") + "  " + Format(draft);
+                }, Change, _narrow);
+                if (!_narrow && !shortForm) editor.Width=290;
             }
             editor.Named(title, "Control." + setting.Id);
             AutomationProperties.SetHelpText(editor,T(setting.Help,setting.HelpCantonese));
-            _focusTargets[setting.Id] = editor;
+            _focusTargets[setting.Id] = editor is Grid grid ? (FrameworkElement)grid.Children[0] : editor;
             editor.IsEnabled = !_start.ReadOnly;
             var focused = host.IsKeyboardFocusWithin;
             host.Content = editor;
-            if (focused) editor.Focus();
+            if (focused) _focusTargets[setting.Id].Focus();
         }
         _focusTargets[setting.Id] = host;
         row.Loaded += async (_,_)=>await Read();

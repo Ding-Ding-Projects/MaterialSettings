@@ -21,7 +21,14 @@ public sealed record SystemSetting(
     Func<int> Read,
     Action<int> Write,
     string[]? Choices = null,
-    string[]? ChoicesCantonese = null);
+    string[]? ChoicesCantonese = null,
+    Func<BoundSetting>? Bind = null);
+
+public sealed record BoundSetting(string Identity, Func<int> Read, Action<int> Write)
+{
+    // Target identities are for in-memory comparisons only.
+    public override string ToString() => nameof(BoundSetting);
+}
 
 public static class SystemSettings
 {
@@ -37,19 +44,19 @@ public static class SystemSettings
 
     public static IReadOnlyList<SystemSetting> All { get; } = Array.AsReadOnly<SystemSetting>(
     [
-        Create("output-volume", Sound, "Output volume", "輸出音量",
+        Audio("output-volume", Sound, "Output volume", "輸出音量",
             "Adjust the master level of the default multimedia output device.", "調校預設多媒體輸出裝置嘅主要音量。",
-            0, 100, "%", () => ReadLevel(DataFlow.Render), value => WriteLevel(DataFlow.Render, value)),
-        Create("output-mute", Sound, "Mute output", "將輸出靜音",
+            100, "%", () => BindLevel(DataFlow.Render)),
+        Audio("output-mute", Sound, "Mute output", "將輸出靜音",
             "Mute or unmute the default multimedia output device.", "將預設多媒體輸出裝置靜音或者解除靜音。",
-            0, 1, "", () => ReadMute(DataFlow.Render), value => WriteMute(DataFlow.Render, value)),
-        Create("microphone-level", Sound, "Microphone input level", "咪高峰輸入音量",
+            1, "", () => BindMute(DataFlow.Render)),
+        Audio("microphone-level", Sound, "Microphone input level", "咪高峰輸入音量",
             "Adjust the input level of the default multimedia recording device.", "調校預設多媒體錄音裝置嘅輸入音量。",
-            0, 100, "%", () => ReadLevel(DataFlow.Capture), value => WriteLevel(DataFlow.Capture, value)),
-        Create("microphone-mute", Sound, "Mute microphone", "將咪高峰靜音",
+            100, "%", () => BindLevel(DataFlow.Capture)),
+        Audio("microphone-mute", Sound, "Mute microphone", "將咪高峰靜音",
             "Mute or unmute the default multimedia recording device. This controls the device mute state.",
             "將預設多媒體錄音裝置靜音或者解除靜音。呢個掣控制裝置嘅靜音狀態。",
-            0, 1, "", () => ReadMute(DataFlow.Capture), value => WriteMute(DataFlow.Capture, value)),
+            1, "", () => BindMute(DataFlow.Capture)),
 
         Number("mouse-speed", Mouse, "Mouse pointer speed", "滑鼠指標速度",
             "Set pointer speed from 1 (slowest) to 20 (fastest).", "由 1（最慢）至 20（最快）設定指標速度。",
@@ -154,6 +161,11 @@ public static class SystemSettings
             "拖曳時顯示視窗內容", "Show the whole window as it moves.", "拖曳視窗時顯示成個視窗嘅內容。",
             GetDragFullWindows, SetDragFullWindows, UiParam)
     ]);
+
+    private static SystemSetting Audio(string id, string page, string title, string cantonese, string help,
+        string helpCantonese, int maximum, string unit, Func<BoundSetting> bind) =>
+        Create(id, page, title, cantonese, help, helpCantonese, 0, maximum, unit,
+            () => bind().Read(), value => bind().Write(value)) with { Bind = bind };
 
     private static SystemSetting Number(string id, string page, string title, string cantonese, string help,
         string helpCantonese, Parameter read, Parameter write, ValueArgument argument, int minimum, int maximum,
