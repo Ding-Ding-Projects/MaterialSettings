@@ -10,6 +10,9 @@ public static class DevicePanels
     public static FrameworkElement? Create(string pageId, Func<string,string,string> text,
         Action<string> notify, bool narrow, bool privacyMode, bool readOnly)
     {
+        if (PermissionModel.CapabilityFor(pageId) != null || pageId == "privacy-voiceactivation")
+            return new PermissionPanel(pageId, text, narrow).Render(privacyMode || readOnly);
+
         string? title = pageId switch
         {
             "bluetooth" or "bluetooth-devices" => text("Paired accessories", "已配對嘅配件"),
@@ -29,8 +32,9 @@ public static class DevicePanels
         };
         if (title == null) return null;
         var heading = Text(title, 19, "Ink", true);
-        if (privacyMode)
-            return Card(Stack(heading, Sub(text("Device details are hidden in privacy mode.", "私隱模式已隱藏裝置資料。"))));
+        if (privacyMode || readOnly)
+            return Card(Stack(heading, Sub(text("Device details are hidden in privacy or read-only mode.",
+                "私隱或唯讀模式會隱藏裝置資料。"))));
 
         var panel = new DeviceView(pageId, text, notify, readOnly);
         return panel.Render(heading, narrow);
