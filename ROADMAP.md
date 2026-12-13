@@ -2,7 +2,7 @@
 
 ## Desktop
 
-- [ ] Review the desktop and narrow-layout design.
+- [x] Review the desktop and narrow-layout specification. See [the interaction handoff](design/HANDOFF.md).
 - [ ] Implement Home, all eleven standard categories, searchable subpages and navigation history.
 - [ ] Read live device state and verify supported changes.
 - [ ] Identify system-managed actions and hardware-specific availability.
