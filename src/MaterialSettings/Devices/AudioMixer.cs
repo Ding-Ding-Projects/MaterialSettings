@@ -93,7 +93,7 @@ internal static class AudioMixer
             endpoints.GetCount(out uint count);
             for (uint i = 0; i < count; i++)
             {
-                IPlaybackEndpoint? endpoint = null;
+                IAudioDevice? endpoint = null;
                 ISessionManager? manager = null;
                 IPlaybackSessions? sessions = null;
                 try
@@ -101,8 +101,7 @@ internal static class AudioMixer
                     endpoints.Item(i, out endpoint);
                     endpoint.GetId(out string id);
                     if (target != null && id != target) continue;
-                    Guid iid = typeof(ISessionManager).GUID;
-                    endpoint.Activate(in iid, 23, 0, out manager);
+                    manager = endpoint.Open<ISessionManager>();
                     manager.GetSessionEnumerator(out sessions);
                     sessions.GetCount(out int size);
                     for (int j = 0; j < size; j++)

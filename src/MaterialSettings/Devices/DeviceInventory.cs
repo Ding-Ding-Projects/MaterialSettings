@@ -14,6 +14,7 @@ internal static class DeviceInventory
         if (page.StartsWith("printers", StringComparison.Ordinal)) return PrinterInfo.Read(t);
         if (page is "usb" or "mobile-devices") return PlugAndPlay(page == "usb", t);
         if (page == "apps-volume") return await AudioMixer.Read(t);
+        if (page == "sound-devices") return AudioEndpoints.Read(t);
         List<DeviceItem> items = [];
         if (page is "bluetooth" or "bluetooth-devices")
         {
