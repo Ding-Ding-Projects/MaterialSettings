@@ -1,0 +1,169 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
+using static MaterialSettings.Display.PanelView;
+
+namespace MaterialSettings.Display;
+
+internal static class BackgroundPanel
+{
+    public static FrameworkElement Create(PanelView ui)
+    {
+        string title = ui.T("Desktop picture", "桌面圖片");
+        if (ui.Private)
+            return ui.Section(title, Note(ui.T("Privacy mode hides personal pictures and disables changes.",
+                "私隱模式會隱藏個人圖片，亦唔可以更改設定。")));
+        var preview = new Image { Stretch = Stretch.UniformToFill };
+        var frame = new Border
+        {
+            CornerRadius = new CornerRadius(14), Padding = new Thickness(8),
+            Height = ui.Narrow ? 150 : 228, Margin = new Thickness(0, 8, 0, 8),
+            Child = preview, AllowDrop = true
+        };
+        frame.SetResourceReference(Border.BackgroundProperty, "SubtleBrush");
+        var state = Note("");
+        var feedback = Label("");
+        var browse = ActionButton(ui.T("Browse pictures", "瀏覽圖片"));
+        var apply = ActionButton(ui.T("Apply to all displays", "套用到所有顯示器"));
+        var reset = ActionButton(ui.T("Reload current picture", "重新讀取目前圖片"));
+        string fitTitle = ui.T("Picture placement", "圖片擺位");
+        var fit = Picker(fitTitle);
+        fit.ItemsSource = new[] { ui.T("Center", "置中"), ui.T("Tile", "並排"), ui.T("Stretch", "伸展"),
+            ui.T("Fit", "調整至適合大小"), ui.T("Fill", "填滿"), ui.T("Span", "跨螢幕") };
+        string? candidate = null;
+        int previous = -1;
+        (long Size, DateTime Modified) version = default;
+
+        void Update()
+        {
+            preview.Stretch = fit.SelectedIndex switch
+            {
+                2 => Stretch.Fill, 4 => Stretch.UniformToFill, _ => Stretch.Uniform
+            };
+            apply.IsEnabled = candidate != null && previous >= 0 && fit.SelectedIndex >= 0;
+        }
+
+        void Choose(string path, bool current)
+        {
+            try
+            {
+                var file = LocalPicture(path);
+                using var stream = file.OpenRead();
+                var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+                var first = decoder.Frames[0];
+                if (first.PixelWidth * (long)first.PixelHeight > 80_000_000) throw new InvalidDataException();
+                stream.Position = 0;
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = Math.Min(960, first.PixelWidth);
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+                preview.Source = image;
+                candidate = path;
+                version = (file.Length, file.LastWriteTimeUtc);
+                state.Text = (current ? ui.T("Current", "目前") : ui.T("Preview", "預覽")) + "  ·  " + file.Name;
+                feedback.Text = "";
+                Update();
+            }
+            catch (Exception)
+            {
+                feedback.Text = ui.T("Choose one readable local JPG, PNG or BMP up to 40 MB and 80 megapixels.",
+                    "請揀一張可讀取嘅本機 JPG、PNG 或 BMP，最多 40 MB 同 8,000 萬像素。");
+            }
+        }
+
+        void Reload()
+        {
+            candidate = null;
+            previous = -1;
+            preview.Source = null;
+            state.Text = feedback.Text = "";
+            fit.SelectedIndex = -1;
+            try
+            {
+                var info = DesktopWallpaper.Read();
+                previous = info.Fit;
+                fit.SelectedIndex = previous;
+                if (string.IsNullOrEmpty(info.Path))
+                    state.Text = ui.T("No single picture is available for all displays.", "所有顯示器未有共用同一張圖片。");
+                else Choose(info.Path, true);
+            }
+            catch (Exception)
+            {
+                state.Text = ui.T("Windows did not provide desktop settings. Reload to retry.",
+                    "Windows 未能提供桌面設定，請重新讀取。");
+            }
+            Update();
+        }
+
+        frame.DragOver += (_, e) =>
+        {
+            e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        };
+        frame.Drop += (_, e) =>
+        {
+            e.Handled = true;
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } files) Choose(files[0], false);
+            else feedback.Text = ui.T("Drop one picture at a time.", "每次請放低一張圖片。");
+        };
+        browse.Click += (_, _) =>
+        {
+            var picker = new OpenFileDialog
+            {
+                Filter = "JPG, PNG, BMP|*.jpg;*.jpeg;*.png;*.bmp",
+                CheckFileExists = true, AddToRecent = false
+            };
+            if (picker.ShowDialog(Window.GetWindow(browse)) == true) Choose(picker.FileName, false);
+        };
+        reset.Click += (_, _) => Reload();
+        fit.SelectionChanged += (_, _) => Update();
+        apply.Click += (_, _) =>
+        {
+            if (candidate == null || previous < 0) return;
+            string requested = candidate;
+            int placement = fit.SelectedIndex;
+            bool confirmed = false;
+            try
+            {
+                var file = LocalPicture(requested);
+                if ((file.Length, file.LastWriteTimeUtc) != version)
+                {
+                    feedback.Text = ui.T("The file changed. Choose it again.", "檔案已更改，請再揀一次。");
+                    return;
+                }
+                DesktopWallpaper.Apply(requested, placement, previous);
+                var result = DesktopWallpaper.Read();
+                confirmed = result.Fit == placement &&
+                    string.Equals(requested, result.Path, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { /* Reload the actual state even after a partial change. */ }
+            Reload();
+            ui.Report(confirmed ? ui.T("Desktop picture confirmed.", "已確認桌面圖片。")
+                : ui.T("Could not confirm both settings. Check the picture and placement.", "未能確認兩項設定，請檢查圖片同擺位。"));
+        };
+        Reload();
+        return ui.Section(title,
+            Note(ui.T("Drop a picture on the preview or browse. The preview shows the image, not the exact monitor layout.",
+                "將圖片拖到預覽區或者瀏覽檔案。預覽只顯示圖片，實際排列視乎顯示器。")),
+            frame, state, feedback, browse, Label(fitTitle), fit,
+            Note(ui.T("Applying one picture replaces separate backgrounds or a slideshow across all displays.",
+                "套用一張圖片會取代所有顯示器嘅個別背景或者幻燈片。")), apply, reset);
+    }
+
+    private static FileInfo LocalPicture(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\") ||
+            new DriveInfo(Path.GetPathRoot(path)!).DriveType != DriveType.Fixed ||
+            Path.GetExtension(path).ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".bmp"))
+            throw new InvalidDataException();
+        var file = new FileInfo(path);
+        if (file.Length is <= 0 or > 40_000_000) throw new InvalidDataException();
+        return file;
+    }
+}
