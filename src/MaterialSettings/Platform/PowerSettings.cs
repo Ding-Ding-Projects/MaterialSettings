@@ -34,15 +34,25 @@ public static class PowerSettings
     ]);
 
     private static SystemSetting Timeout(string id, string page, string title, string cantonese, string help,
-        string helpCantonese, Guid subgroup, Guid setting, PowerSource source) =>
-        new(id, page, title, cantonese, help, helpCantonese, 0, int.MaxValue, 1, "s",
-            () => ReadTimeout(subgroup, setting, source), value => SetTimeout(subgroup, setting, source, value));
+        string helpCantonese, Guid subgroup, Guid setting, PowerSource source)
+    {
+        BoundSetting Bind()
+        {
+            Guid plan = GetActivePlan();
+            return new BoundSetting(plan.ToString("D"),
+                () => ReadTimeout(plan, subgroup, setting, source),
+                value => SetTimeout(plan, subgroup, setting, source, value));
+        }
 
-    private static int ReadTimeout(Guid subgroup, Guid setting, PowerSource source)
+        return new SystemSetting(id, page, title, cantonese, help, helpCantonese, 0, int.MaxValue, 1, "s",
+            () => Bind().Read(), value => Bind().Write(value), Bind: Bind);
+    }
+
+    private static int ReadTimeout(Guid plan, Guid subgroup, Guid setting, PowerSource source)
     {
         lock (PlanLock)
         {
-            Guid plan = GetActivePlan();
+            EnsureActive(plan);
             uint value = ReadPlanValue(plan, subgroup, setting, source);
             EnsureActive(plan);
             if (value > int.MaxValue)
@@ -52,12 +62,12 @@ public static class PowerSettings
         }
     }
 
-    private static void SetTimeout(Guid subgroup, Guid setting, PowerSource source, int seconds)
+    private static void SetTimeout(Guid plan, Guid subgroup, Guid setting, PowerSource source, int seconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(seconds);
         lock (PlanLock)
         {
-            Guid plan = GetActivePlan();
+            EnsureActive(plan);
             uint previous = ReadPlanValue(plan, subgroup, setting, source);
             uint requested = (uint)seconds;
             if (previous == requested)

@@ -4,7 +4,7 @@ Material Settings reads the live setting each time a provider is called. Applyin
 
 ## Audio endpoints
 
-Output volume and mute apply to the default multimedia playback endpoint. Microphone level and mute apply to the default multimedia recording endpoint. Each call resolves the current endpoint, so reconnecting a device or changing the default takes effect on the next refresh. The settings affect the device's master volume or mute state. Per-application sound, default device selection and microphone privacy use Windows Settings. A missing endpoint or a driver rejection is reported as an unavailable or failed operation. Endpoint hardware can round a requested level to a supported volume step.
+Output volume and mute apply to the default multimedia playback endpoint. Microphone level and mute apply to the default multimedia recording endpoint. Each editor binds to the endpoint that was default when it loaded. Refresh after reconnecting a device or selecting a different default. Reads and writes verify that the same endpoint is still the default, and a write always addresses the bound endpoint. A device switch can still occur between the last check and the native write. In that case the new endpoint is never the write target, and a change detected afterward is reported so the editor can refresh. The settings affect the device's master volume or mute state. Per-application sound, default device selection and microphone privacy use Windows Settings. A missing endpoint or a driver rejection is reported as an unavailable or failed operation. Endpoint hardware can round a requested level to a supported volume step.
 
 [Windows Core Audio endpoint volume](https://learn.microsoft.com/en-us/windows/win32/coreaudio/endpointvolume-api)
 

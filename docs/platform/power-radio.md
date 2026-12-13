@@ -2,7 +2,7 @@
 
 ## Screen and sleep timeouts
 
-Screen-off and sleep timeouts use seconds. Zero disables the selected idle timer, and plugged-in and battery values are edited independently. Each operation resolves the current Windows power plan. Applying a value checks for policy restrictions, saves the corresponding AC or DC entry, reapplies the same plan and reads the saved value back. When an apply fails after saving, the provider attempts to restore the previous entry if it still contains the value just written.
+Screen-off and sleep timeouts use seconds. Zero disables the selected idle timer, and plugged-in and battery values are edited independently. Each editor binds to the Windows power plan that was active when it loaded. Refresh after changing the active plan. Applying a value checks for policy restrictions, saves the corresponding AC or DC entry, reapplies the same plan and reads the saved value back. When an apply fails after saving, the provider attempts to restore the previous entry if it still contains the value just written. The Windows APIs do not combine the check, write and reapply into one atomic operation. An external plan change can occur between calls, including immediately before the reapply. The provider checks before and after each key operation and always writes the bound plan GUID.
 
 The timeout provider edits idle preferences. Windows remains responsible for applying those preferences based on power source, hardware capabilities, policy and other requests.
 
