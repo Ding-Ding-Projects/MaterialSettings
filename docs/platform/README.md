@@ -28,6 +28,8 @@ For details, see the [native settings guide](native-settings.md), [additional in
 
 ## Other live panels
 
+- [Regional formats](formats.md) let you preview short date, short time, first day of the week and measurement choices before applying them to the current profile.
+
 - [Display and personalization](../display/README.md) cover monitor inspection, brightness on supported hardware, background choices, slideshow controls and contrast comparisons.
 - [Device settings](../devices/README.md) include device inventory, application audio sessions, default printer selection and local network history. Device actions depend on availability.
 - [Installed software and updates](installed.md) use local package and update records. They do not install updates.
