@@ -18,6 +18,7 @@ internal static class Program
         {
             CheckCatalog();
             CheckWallpaper();
+            CheckPermissions();
             CheckSearch();
             CheckPreferences();
             CheckWords();
@@ -88,6 +89,18 @@ internal static class Program
         try { FindSettings.Search(index,"[",new(true)); } catch(RegexParseException) { rejected=true; }
         Check(rejected,"invalid regex rejected");
         Check(FindSettings.Search(index,"[",new()).Count==0,"literal bracket in plain search");
+    }
+
+    private static void CheckPermissions()
+    {
+        Check(Devices.PermissionModel.CapabilityFor("privacy-webcam")=="webcam","camera device permission");
+        Check(Devices.PermissionModel.CapabilityFor("presence")=="humanPresence","presence capability");
+        Check(Devices.PermissionModel.CapabilityFor("privacy-voiceactivation")==null,"voice activation is separate");
+        Check(Devices.PermissionModel.CapabilityFor("privacy-antivirus")==null,"security provider is not a package capability");
+        Check(Devices.PermissionModel.Parse("Deny")==Devices.PermissionChoice.Block,"permission blocked");
+        Check(Devices.PermissionModel.Parse(null)==Devices.PermissionChoice.Delegated,"permission inherited");
+        Check(InstalledInventory.Updates(0).Count==0,"empty history request");
+        Check(!InstalledInventory.OpenAppSettings(new("","","","unexpected?query")),"invalid package identifier is blocked");
     }
 
     private static void CheckWallpaper()
@@ -193,6 +206,12 @@ internal static class Program
             Console.WriteLine($"{setting.Id}: {reading.State}");
             Check(reading.State is ChangeState.Confirmed or ChangeState.Unavailable,"device query safety");
         }
+        var packages=await Task.Run(InstalledInventory.Apps).WaitAsync(TimeSpan.FromSeconds(25));
+        Check(packages.Select(p=>p.FamilyName).Distinct(StringComparer.OrdinalIgnoreCase).Count()==packages.Count,
+            "current-user package families are unique");
+        var updates=await Task.Run(()=>InstalledInventory.Updates(20)).WaitAsync(TimeSpan.FromSeconds(20));
+        Check(updates.Count <= 20 && updates.All(row=>row.Date==null || row.Date.Value.Offset==TimeSpan.Zero),"bounded update history");
+        Console.WriteLine("Read local packages and update history without exporting records.");
         var radios=await DeviceRadios.ReadAsync().WaitAsync(TimeSpan.FromSeconds(5));
         Console.WriteLine($"Radio readings available: {radios.Count(x=>x.Enabled.HasValue)}");
     }

@@ -88,7 +88,7 @@ public partial class MainWindow
         var energy = Private ? null : DeviceFacts.Battery(T);
         if (energy != null) status.Children.Add(Status("powersleep","\uE83F",energy.Value.Level,energy.Value.State));
         else status.Children.Add(Status("windowsupdate","\uE895",T("Updates","更新"),T("Review options","檢視選項")));
-        FrameworkElement hero = _narrow || _prefs.Language == Core.Language.Bilingual ? Stack(left,status.Space(0,8)) : Columns(left,status.Space(14));
+        FrameworkElement hero = _narrow ? Stack(left,status.Space(0,8)) : Columns(left,status.Space(14));
         Add(Card(hero,_narrow ? 14 : 21,"Surface",22));
     }
 

@@ -30,8 +30,12 @@ public partial class MainWindow
             case "yourinfo":AccountSummary();break;
             case "powersleep":case "batterysaver-usagedetails":BatteryFacts();break;
             case "dateandtime":case "date-time-zone":case "regionformatting":case "regionlanguage":ClockSummary();break;
-            case "appsfeatures":case "startupapps":InstalledApps(page=="startupapps");break;
-            case "windowsupdate":case "windowsupdate-history":UpdateSummary();break;
+            case "appsfeatures":InstalledApps(false);SoftwareInventory(false);break;
+            case "installed-app-options":case "installed-app-background":SoftwareInventory(false);break;
+            case "startupapps":InstalledApps(true);break;
+            case "defaultapps":case "defaultapps-file-types":case "defaultapps-link-types":DefaultAssociations();break;
+            case "windowsupdate":UpdateSummary();break;
+            case "windowsupdate-history":SoftwareInventory(true);break;
             case "gaming-gamemode":case "gaming-gamedvr":GamingSummary();break;
             case "easeofaccess-display":Add(TextScalePreview());break;
             case "easeofaccess-visualeffects":Add(Fact(T("High contrast","高對比"),OnOff(SystemParameters.HighContrast)));break;
