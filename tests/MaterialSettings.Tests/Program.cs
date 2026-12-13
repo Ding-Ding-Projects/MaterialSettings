@@ -247,6 +247,18 @@ internal static class Program
     private static async Task LiveReads()
     {
         RegionFormatChecks.LiveReads(Check);
+        var endpoints=await Task.Run(()=>Devices.AudioEndpoints.Read((en,_)=>en)).WaitAsync(TimeSpan.FromSeconds(15));
+        var active=endpoints.Where(row=>row.Endpoint!=null).Select(row=>row.Endpoint!).ToList();
+        Check(active.All(endpoint=>endpoint.Scalar is >=0 and <=1 && !string.IsNullOrWhiteSpace(endpoint.Id)) &&
+              active.Select(endpoint=>endpoint.Id).Distinct().Count()==active.Count,"read individual audio levels without recording");
+        Console.WriteLine($"Audio levels readable: {active.Count}");
+        var displays=Display.DisplayInventory.Read();
+        foreach (var screen in displays)
+        {
+            if (!screen.Modes.TryGetValue(screen.Resolution,out var rates) || !rates.Contains(screen.Rate)) continue;
+            int? test=Display.DisplayInventory.CheckMode(screen,screen.Resolution,screen.Rate);
+            Console.WriteLine(test is null?"Driver validation unavailable.":"Driver test returned "+test);
+        }
         var service=new SettingTransaction(true);
         foreach(var setting in DeviceControls.All)
         {

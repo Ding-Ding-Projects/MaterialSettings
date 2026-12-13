@@ -44,6 +44,9 @@ internal static class DisplayInventory
     [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern bool EnumDisplaySettingsW(string name, int index, ref Mode mode);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern bool EnumDisplaySettingsExW(string name, int index, ref Mode mode, uint flags);
+
     // The only native validation path is CDS_TEST. Never apply, reset or persist a mode.
     private const uint CDS_TEST = 0x00000002;
 
@@ -53,13 +56,21 @@ internal static class DisplayInventory
 
     private static IEnumerable<Mode> ProgressiveModes(string device, int depth, int rotation)
     {
-        for (int index = 0; ; ++index)
+        // Some drivers expose modes only with EDS_ROTATEDMODE. Keep the current
+        // orientation and color depth in both paths and never request raw modes.
+        foreach (uint flags in new uint[]{0, 2})
         {
-            var mode = new Mode { Size = 220 };
-            if (!EnumDisplaySettingsW(device, index, ref mode)) yield break;
-            if (mode.Bits == depth && mode.Rotation == rotation && (mode.Flags & 2) == 0 &&
-                mode.Width > 0 && mode.Height > 0 && mode.Rate > 1)
+            bool any = false;
+            for (int index = 0; index < 16384; ++index)
+            {
+                var mode = new Mode { Size = 220 };
+                if (!EnumDisplaySettingsExW(device, index, ref mode, flags)) break;
+                if (mode.Bits != depth || mode.Rotation != rotation || (mode.Flags & 2) != 0 ||
+                    mode.Width <= 0 || mode.Height <= 0 || mode.Rate <= 1) continue;
+                any = true;
                 yield return mode;
+            }
+            if (any) yield break;
         }
     }
 

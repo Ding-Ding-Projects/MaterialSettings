@@ -56,8 +56,12 @@ internal static class ModeBrowser
         {
             result.Text = timing.Text = "";
             int index = rates.SelectedIndex;
-            check.IsEnabled = index >= 0 && index < frequencies.Length;
-            if (!check.IsEnabled) return;
+            bool hasRate = index >= 0 && index < frequencies.Length;
+            check.IsEnabled = hasRate && screen.OutputSet != null;
+            if (!hasRate) return;
+            if (screen.OutputSet == null)
+                result.Text = ui.T("Windows did not identify the attached monitor. Refresh displays or review the mode in Windows Settings.",
+                    "Windows 未能識別連接嘅顯示器。請重新偵測，或者去 Windows 設定查看模式。");
             int hz = frequencies[index];
             timing.Text = ui.T($"At {hz} Hz, refreshes are about {1000d / hz:0.##} ms apart.",
                 $"{hz} Hz 即係大約每 {1000d / hz:0.##} 毫秒更新一次。");

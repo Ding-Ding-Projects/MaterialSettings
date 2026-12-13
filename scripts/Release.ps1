@@ -116,7 +116,14 @@ function Publish-DesktopRelease([string[]]$Files,[string]$Revision) {
     $body = [IO.File]::ReadAllText($notes) + [Environment]::NewLine + "Source revision $Revision. C# and XAML lines including tests: $lines." + [Environment]::NewLine
     $message = Join-Path $root 'artifacts\release-notes.md'
     [IO.File]::WriteAllText($message,$body,[Text.UTF8Encoding]::new($false))
-    & gh.exe release create $tag @Files --repo $repo --target $Revision --title "Material Settings $version" --notes-file $message
+    # Only the current main revision may become the default download. Slower jobs and
+    # topic branches still publish immutable release files under their own tags.
+    $currentMain = & git.exe ls-remote --exit-code origin 'refs/heads/main'
+    if ($LASTEXITCODE -or !$currentMain) { throw 'Cannot confirm the default release channel.' }
+    $channel = $currentMain.Split()[0] -eq $Revision -and
+        ($env:GITHUB_ACTIONS -ne 'true' -or $env:GITHUB_REF -eq 'refs/heads/main')
+    $latest = if ($channel) { '--latest' } else { '--latest=false' }
+    & gh.exe release create $tag @Files --repo $repo --target $Revision --title "Material Settings $version ($tag)" --notes-file $message $latest
     if ($LASTEXITCODE) { throw 'Publication was not confirmed. Inspect the release before retrying.' }
     $release = & gh.exe release view $tag --repo $repo --json isDraft,isPrerelease,tagName,assets,url | ConvertFrom-Json
     if ($LASTEXITCODE -or $release.tagName -ne $tag -or $release.isDraft -ne $false -or $release.isPrerelease -ne $false -or $release.assets.Count -ne $Files.Length) {throw 'Release readback failed.'}

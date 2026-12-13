@@ -122,6 +122,7 @@ internal sealed class WindowChecks(MainWindow window, string output)
                 await NavigateThroughSearch(id,entry.Title);
                 await Snapshot(id);
             }
+            await CheckDisplayAndFormats();
             await NavigateThroughSearch("colors",DirectoryIndex.Resolve("colors").Title);
             var color=Find<TextBox>("PreviewAccent");
             var status=Find<TextBlock>("PreviewStatus");
@@ -201,6 +202,51 @@ internal sealed class WindowChecks(MainWindow window, string output)
         await Snapshot("preferences");
         await Invoke("Nav.home");
         await Snapshot("complete");
+    }
+
+    private async Task CheckDisplayAndFormats()
+    {
+        await NavigateThroughSearch("display-advanced",DirectoryIndex.Resolve("display-advanced").Title);
+        var resolution=Walk(window).OfType<ComboBox>().FirstOrDefault(c=>AutomationProperties.GetAutomationId(c)=="DisplayResolutionPreview");
+        if (resolution != null && resolution.Items.Count > 0)
+        {
+            resolution.SelectedIndex=(resolution.SelectedIndex+1)%resolution.Items.Count;
+            await Settle(100);
+            Assert(Find<ComboBox>("DisplayRatePreview").Items.Count>0,"Resolution change refreshes available rates");
+            if (Find<Button>("CheckDisplayMode").IsEnabled)
+            {
+                await Invoke("CheckDisplayMode");
+                Assert(Find<TextBlock>("DisplayModeVerdict").Text.Contains("Hz"),"Read the driver test response for the selected mode");
+            }
+            else
+            {
+                Assert(!string.IsNullOrEmpty(Find<TextBlock>("DisplayModeVerdict").Text),"Explain unavailable monitor identity");
+                Find<Button>("CheckDisplayMode").BringIntoView();
+            }
+        }
+        await Snapshot("mode-check");
+        foreach(var id in new[]{"nightlight","easeofaccess-colorfilter"})
+        {
+            await NavigateThroughSearch(id,DirectoryIndex.Resolve(id).Title);
+            var strength=Find<Slider>("FilterStrength");
+            strength.Value=78;
+            if(id!="nightlight") Find<ComboBox>("FilterType").SelectedIndex=2;
+            await Settle(100);
+            Assert(Walk(window).OfType<TextBlock>().Any(x=>x.Text.Contains("78%")),"Preview updated for "+id);
+            await Snapshot(id);
+        }
+        await NavigateThroughSearch("regionformatting",DirectoryIndex.Resolve("regionformatting").Title);
+        await Settle(490);
+        foreach(var field in Enum.GetValues<Platform.RegionFormatField>())
+        {
+            var picker=Find<ComboBox>("Choice.Region."+field);
+            Assert(!picker.IsEnabled && picker.Items.Count>0 && picker.SelectedIndex>=0,
+                "Regional choices available and protected in read-only mode: "+field);
+        }
+        await Snapshot("regionformatting");
+        await NavigateThroughSearch("sound-devices",DirectoryIndex.Resolve("sound-devices").Title);
+        Assert(!Walk(window).OfType<FrameworkElement>().Any(el=>AutomationProperties.GetAutomationId(el).StartsWith("EndpointApply")),
+            "Private mode hides device-specific audio editors");
     }
 
     private async Task CheckPendingChoice()
