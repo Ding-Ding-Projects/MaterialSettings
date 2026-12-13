@@ -24,7 +24,11 @@ var articles = files.Select(file =>
     var source=File.ReadAllText(file);
     string title=source.Split('\n').First(l=>l.StartsWith("# "))[2..].Trim();
     string category=Relative(file).Split('/')[0];
-    var html=Markdown.ToHtml(source,pipeline);
+    // The reader has a strict external-stylesheet policy. Table column layout
+    // comes from the theme rather than per-cell Markdown-generated attributes.
+    var html=Regex.Replace(Markdown.ToHtml(source,pipeline),
+        " style=\"text-align: (?:left|right|center);\"", "");
+    if (html.Contains(" style=",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Unexpected inline style.");
     html=Regex.Replace(html,"href=\"([^\"]+)\"",m =>
     {
         string link=System.Net.WebUtility.HtmlDecode(m.Groups[1].Value);

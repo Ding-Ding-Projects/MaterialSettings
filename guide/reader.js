@@ -114,7 +114,7 @@
   function demo() {
     return `<section class="demo">
       <div><h2>${t('Try the volume slider','試用音量滑桿')}</h2>
-      <p>${t('This example changes only the illustration. In Material Settings, release the Output volume slider to apply the change to the selected device.','呢個示範只會改變插圖。喺 Material Settings 入面，放開輸出音量滑桿就會套用到已選嘅裝置。')}</p>
+      <p>${t('This example changes only the illustration. In Material Settings, move the Output volume slider, review the proposed value and choose Apply.','呢個示範只會改變插圖。喺 Material Settings 入面，移動輸出音量滑桿，核對建議數值之後再揀套用。')}</p>
       <a href="#task/sound">${t('Read the sound guide','睇音效指南')}</a></div>
       <div><label for="volume">${icon('sound')}${t('Example volume','示範音量')} <output for="volume">40%</output></label>
       <input type="range" min="0" max="100" id="volume" value="40"></div>
@@ -289,7 +289,7 @@
         <a class="brand" href="#home"><img src="mark.svg" width="38" height="38" alt="">Material Settings</a>
         <div class="finder" role="search">
           <label for="query">${icon('search')}</label>
-          <input type="search" maxlength="160" id="query" aria-label="${name}" placeholder="${name}" autocomplete="off">
+          <input type="search" maxlength="160" id="query" aria-label="${name}" placeholder="${t('Search','搜尋')}" autocomplete="off">
           <kbd>Ctrl K</kbd>
           <button id="regex" aria-expanded="false" aria-controls="patterns" title="${t('Regex builder','正規表示式工具')}" aria-label="${t('Regex builder','正規表示式工具')}">.*</button>
         </div>
