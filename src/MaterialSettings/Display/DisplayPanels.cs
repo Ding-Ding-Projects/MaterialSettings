@@ -21,7 +21,7 @@ public static class DisplayPanels
             "personalization-start" or "taskbar" or "taskbar-behaviors" or "personalization-textinput"
                 or "personalization-touchkeyboard" => ShellPreferences.Create(ui, pageId),
             "personalization-background" => BackgroundPanel.Create(ui),
-            "colors" or "colors-accent" or "themes" => Appearance.Create(ui, pageId == "themes"),
+            "colors" or "colors-accent" or "themes" or "easeofaccess-highcontrast" => Appearance.Create(ui, pageId),
             _ => null
         };
     }
