@@ -15,6 +15,7 @@ public static class DisplayPanels
         {
             "display" or "display-advanced" or "display-multiple" or "display-scale" or "display-hdr"
                 => Monitors.Create(ui, pageId),
+            "nightlight" or "easeofaccess-colorfilter" => FilterPreview.Create(ui, pageId == "nightlight"),
             "fonts" => FontPreview.Create(ui),
             "background-slideshow" => Slideshow.Create(ui),
             "lockscreen" => BackgroundPanel.Create(ui, true),

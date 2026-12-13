@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 namespace MaterialSettings.Display;
 
 internal sealed record ScreenInfo(string Source, int X, int Y, int Width, int Height, int Rate,
-    int Bits, int Rotation, bool Primary, SortedDictionary<string, SortedSet<int>> Modes)
+    int Bits, int Rotation, bool Primary, Dictionary<PixelSize, SortedSet<int>> Modes)
 {
-    public string Resolution => $"{Width} × {Height}";
+    public PixelSize Resolution => new(Width, Height);
 }
 
 internal static class DisplayInventory
@@ -26,6 +26,8 @@ internal static class DisplayInventory
     private struct Mode
     {
         [FieldOffset(68)] public ushort Size;
+        [FieldOffset(70)] public ushort DriverExtra;
+        [FieldOffset(72)] public uint Fields;
         [FieldOffset(76)] public int X;
         [FieldOffset(80)] public int Y;
         [FieldOffset(84)] public int Rotation;
@@ -42,6 +44,48 @@ internal static class DisplayInventory
     [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern bool EnumDisplaySettingsW(string name, int index, ref Mode mode);
 
+    // The only native validation path is CDS_TEST. Never apply, reset or persist a mode.
+    private const uint CDS_TEST = 0x00000002;
+
+    [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern int ChangeDisplaySettingsExW(string device, [In] ref Mode mode,
+        IntPtr reserved, uint flags, IntPtr parameters);
+
+    private static IEnumerable<Mode> ProgressiveModes(string device, int depth, int rotation)
+    {
+        for (int index = 0; ; ++index)
+        {
+            var mode = new Mode { Size = 220 };
+            if (!EnumDisplaySettingsW(device, index, ref mode)) yield break;
+            if (mode.Bits == depth && mode.Rotation == rotation && (mode.Flags & 2) == 0 &&
+                mode.Width > 0 && mode.Height > 0 && mode.Rate > 1)
+                yield return mode;
+        }
+    }
+
+    internal static int? CheckMode(ScreenInfo screen, PixelSize size, int rate)
+    {
+        if (string.IsNullOrWhiteSpace(screen.Source) ||
+            !screen.Modes.TryGetValue(size, out var rates) || !rates.Contains(rate)) return null;
+        var active = new Mode { Size = 220 };
+        if (!EnumDisplaySettingsW(screen.Source, -1, ref active) || active.X != screen.X ||
+            active.Y != screen.Y || active.Bits != screen.Bits || active.Rotation != screen.Rotation ||
+            active.Width != screen.Width || active.Height != screen.Height || active.Rate != screen.Rate)
+            return null;
+
+        // Use the complete structure from a fresh driver enumeration, including the original flags.
+        const uint required = 0x00040000 | 0x00080000 | 0x00100000 | 0x00400000;
+        foreach (var mode in ProgressiveModes(screen.Source, active.Bits, active.Rotation))
+        {
+            if (mode.Width != size.Width || mode.Height != size.Height || mode.Rate != rate ||
+                mode.Size != 220 || mode.DriverExtra != 0 || (mode.Fields & required) != required)
+                continue;
+            var candidate = mode;
+            return ChangeDisplaySettingsExW(screen.Source, ref candidate, IntPtr.Zero, CDS_TEST, IntPtr.Zero);
+        }
+        return null;
+    }
+
     public static List<ScreenInfo> Read()
     {
         List<ScreenInfo> result = [];
@@ -53,14 +97,10 @@ internal static class DisplayInventory
             var current = new Mode { Size = 220 };
             if (!EnumDisplaySettingsW(device.Name, -1, ref current) ||
                 current.Width <= 0 || current.Height <= 0) continue;
-            var modes = new SortedDictionary<string, SortedSet<int>>();
-            for (int index = 0; ; ++index)
+            var modes = new Dictionary<PixelSize, SortedSet<int>>();
+            foreach (var mode in ProgressiveModes(device.Name, current.Bits, current.Rotation))
             {
-                var mode = new Mode { Size = 220 };
-                if (!EnumDisplaySettingsW(device.Name, index, ref mode)) break;
-                if (mode.Bits != current.Bits || mode.Rotation != current.Rotation ||
-                    (mode.Flags & 2) != 0 || mode.Rate <= 1) continue;
-                var key = $"{mode.Width} × {mode.Height}";
+                var key = new PixelSize(mode.Width, mode.Height);
                 if (!modes.TryGetValue(key, out var rates)) modes[key] = rates = [];
                 rates.Add(mode.Rate);
             }

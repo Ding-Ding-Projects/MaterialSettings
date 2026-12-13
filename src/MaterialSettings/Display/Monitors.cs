@@ -84,7 +84,7 @@ internal static class Monitors
                 Note(ui.T($"Desktop origin ({screen.X}, {screen.Y})  ·  Rotation {screen.Rotation * 90}°",
                     $"桌面原點 ({screen.X}, {screen.Y})  ·  旋轉 {screen.Rotation * 90}°")),
                 Note(ui.T($"{screen.Bits} bits per pixel", $"每像素 {screen.Bits} 位元"))));
-            if (pageId == "display-advanced") facts.Children.Add(ModeBrowser(ui, screen));
+            if (pageId is "display" or "display-advanced") facts.Children.Add(ModeBrowser.Create(ui, screen));
             if (pageId == "display-scale") facts.Children.Add(DisplayDetails.Scale(ui, screen));
             if (pageId is "display-hdr" or "display-advanced") facts.Children.Add(DisplayDetails.Hdr(ui, screen));
             if (pageId == "display-multiple")
@@ -97,27 +97,5 @@ internal static class Monitors
         refresh.Click += (_, _) => Reload();
         Reload();
         return page;
-    }
-
-    private static FrameworkElement ModeBrowser(PanelView ui, ScreenInfo screen)
-    {
-        string title = ui.T("Supported modes", "支援嘅顯示模式");
-        if (screen.Modes.Count == 0)
-            return ui.Section(title, Note(ui.T("The driver did not list progressive modes for this orientation.",
-                "驅動程式冇列出呢個方向嘅逐行掃描模式。")));
-        var resolutions = Picker(ui.T("Explore resolutions", "查看解像度"));
-        resolutions.ItemsSource = screen.Modes.Keys.OrderByDescending(key => int.Parse(key.Split(' ')[0])).ToList();
-        var rates = Label("");
-        resolutions.SelectionChanged += (_, _) =>
-        {
-            if (resolutions.SelectedItem is string key)
-                rates.Text = string.Join("   ·   ", screen.Modes[key].Select(hz => $"{hz} Hz"));
-        };
-        if (screen.Modes.ContainsKey(screen.Resolution)) resolutions.SelectedItem = screen.Resolution;
-        else resolutions.SelectedIndex = 0;
-        return ui.Section(title, Note(ui.T("Choose a resolution to inspect refresh rates at the current rotation and pixel depth.",
-                "揀一個解像度，查看目前方向同像素深度支援嘅更新率。")), resolutions, rates,
-            Note(ui.T("This list is read-only. Use Windows Settings to change modes and confirm the picture.",
-                "呢個清單只供查看。請喺 Windows 設定更改模式同確認畫面。")));
     }
 }
