@@ -22,6 +22,30 @@ Open **Background** and browse or drop one local JPEG, PNG or BMP on the preview
 
 Privacy mode suppresses picture access and all writes. It retains non-identifying desktop geometry, brightness and color information.
 
+## Compare scale, layout and HDR
+
+Select a desktop on **Scale and layout**. Compare sample sizes and the approximate logical workspace at each percentage without changing the monitor. The sample is relative to this window. **Multiple displays** lists the selected desktop’s pixel bounds. The second coordinate pair is the exclusive bottom-right corner.
+
+**HDR** and **Advanced display** match the selected desktop to active output paths. Windows can report several outputs for one desktop. Where the newer advanced-color query is supported, compare HDR capability with the active signal mode. A capable display can still run in SDR. Earlier versions may provide channel depth alone. Neither depth nor wide gamut establishes HDR support.
+
+## Run a desktop slideshow
+
+Choose **Desktop slideshow** and browse for a local album, or drop a folder on the browse button. The first 2,000 top-level files must include a JPEG, PNG or BMP. Review the folder, time and shuffle option before applying. An album replaces existing desktop backgrounds on every display. Applying only timing and shuffle keeps an existing album. Check the refreshed values after applying. Some shell collections do not expose one folder, so the selection may remain unconfirmed even when timing changed.
+
+Choose an output and select **Next picture** or **Previous picture** to ask Windows to advance a running slideshow. The wallpaper service numbers outputs separately from the desktop map. Reload after changing connections. To end a slideshow, apply a single picture under **Background**. High contrast disables desktop picture, slideshow and backing color changes here.
+
+## Try fonts, pictures and colors
+
+**Fonts** filters installed families by name. Select a family, face and size, then edit the sample. Windows can use a fallback font for missing glyphs. This preview never installs or removes a font. **Lock screen** lets you try a local image in a centered crop. Use Windows to set the actual lock screen.
+
+**Accent color** displays the current Windows shades. The separate desktop backing color picker accepts a preset or an exact six-digit hexadecimal value prefixed by #. Applying it affects the background around a picture. It does not recolor Windows controls.
+
+## Inspect shell preferences
+
+**Start** and **Taskbar** read available saved preferences without changing the shell. On supported systems the taskbar page also reports the primary bar’s size, edge and auto-hide state. The saved values can be absent or superseded by Windows. **Text input** and **Touch keyboard** show touch and caret information and provide a transient typing field. Use Windows Settings for changes to these preferences.
+
+Privacy mode also hides font names, typed samples and album paths. No account, recent-file history or lock screen image is read.
+
 ## Verification and references
 
 Check keyboard selection, monitor changes, missing brightness support, invalid pictures, restricted profiles and narrow bilingual layouts. Verify writes only in an authorized interactive session, recording and restoring prior settings. These checks remain pending until performed on the built application.
@@ -30,3 +54,8 @@ Check keyboard selection, monitor changes, missing brightness support, invalid p
 - [Monitor brightness](https://learn.microsoft.com/windows/win32/wmicoreprov/wmisetbrightness-method-in-class-wmimonitorbrightnessmethods)
 - [Desktop wallpaper controls](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-idesktopwallpaper)
 - [Windows color values](https://learn.microsoft.com/uwp/api/windows.ui.viewmanagement.uisettings.getcolorvalue)
+- [Active display paths](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-querydisplayconfig)
+- [Monitor scale](https://learn.microsoft.com/windows/win32/api/shellscalingapi/nf-shellscalingapi-getscalefactorformonitor)
+- [Slideshow albums](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-idesktopwallpaper-setslideshow)
+- [Slideshow timing](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-idesktopwallpaper-setslideshowoptions)
+- [Taskbar information](https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shappbarmessage)

@@ -13,9 +13,15 @@ public static class DisplayPanels
         var ui = new PanelView(text, notify, narrow, privacyMode);
         return pageId switch
         {
-            "display" or "display-advanced" => Monitors.Create(ui, pageId == "display-advanced"),
+            "display" or "display-advanced" or "display-multiple" or "display-scale" or "display-hdr"
+                => Monitors.Create(ui, pageId),
+            "fonts" => FontPreview.Create(ui),
+            "background-slideshow" => Slideshow.Create(ui),
+            "lockscreen" => BackgroundPanel.Create(ui, true),
+            "personalization-start" or "taskbar" or "taskbar-behaviors" or "personalization-textinput"
+                or "personalization-touchkeyboard" => ShellPreferences.Create(ui, pageId),
             "personalization-background" => BackgroundPanel.Create(ui),
-            "colors" or "themes" => Appearance.Create(ui, pageId == "themes"),
+            "colors" or "colors-accent" or "themes" => Appearance.Create(ui, pageId == "themes"),
             _ => null
         };
     }
@@ -78,5 +84,20 @@ internal sealed class PanelView(Func<string, string, string> text,
         };
         AutomationProperties.SetName(picker, name);
         return picker;
+    }
+
+    internal static TextBox Input(string name, int maximum)
+    {
+        var input = new TextBox
+        {
+            MaxLength = maximum, MinHeight = 48, Padding = new Thickness(10, 8, 10, 8),
+            VerticalContentAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 4, 0, 8)
+        };
+        AutomationProperties.SetName(input, name);
+        input.SetResourceReference(Control.BackgroundProperty, "SubtleBrush");
+        input.SetResourceReference(Control.ForegroundProperty, "InkBrush");
+        input.SetResourceReference(Control.BorderBrushProperty, "OutlineBrush");
+        return input;
     }
 }

@@ -27,7 +27,14 @@ internal static class Appearance
                         "主題由 Windows 管理。個別應用程式可以用自己嘅外觀。"))));
             }
             page.Children.Add(Accent(ui));
-            if (!themes && !ui.Private) page.Children.Add(DesktopColor(ui));
+            if (!themes && !ui.Private)
+            {
+                if (SystemParameters.HighContrast)
+                    page.Children.Add(ui.Section(ui.T("Contrast theme", "高對比主題"),
+                        Note(ui.T("Desktop color changes are disabled while high contrast is active.",
+                            "使用高對比主題時唔可以更改桌面底色。"))));
+                else page.Children.Add(DesktopColor(ui));
+            }
             var reload = ActionButton(ui.T("Refresh appearance", "重新讀取外觀"));
             reload.Click += (_, _) => Refresh();
             page.Children.Add(reload);
@@ -96,7 +103,11 @@ internal static class Appearance
         static uint Encode(Color c) => (uint)(c.R | c.G << 8 | c.B << 16);
         var sample = Swatch(Decode(current));
         var picker = Picker(title);
+        var caption = ui.T("Custom color · #RRGGBB", "自訂顏色 · #RRGGBB");
+        var input = Input(caption, 7);
+        var validation = Note("");
         var apply = ActionButton(ui.T("Apply desktop color", "套用桌面底色"));
+        apply.IsEnabled = false;
         var state = Note("");
         void Load()
         {
@@ -109,8 +120,21 @@ internal static class Appearance
         Color selected = default;
         picker.SelectionChanged += (_, _) =>
         {
-            if (picker.SelectedItem is not string value) return;
+            if (picker.SelectedItem is string value) input.Text = value;
+        };
+        input.TextChanged += (_, _) =>
+        {
+            string value = input.Text.Trim();
+            if (value.Length != 7 || value[0] != '#' || !value.Skip(1).All(Uri.IsHexDigit))
+            {
+                validation.Text = ui.T("Enter # and six hexadecimal digits.", "請輸入 # 加六位十六進制數字。");
+                apply.IsEnabled = false;
+                return;
+            }
+            validation.Text = "";
             selected = (Color)ColorConverter.ConvertFromString(value);
+            if (picker.SelectedItem is string chosen && !chosen.Equals(value, StringComparison.OrdinalIgnoreCase))
+                picker.SelectedIndex = -1;
             sample.Background = new SolidColorBrush(selected);
             apply.IsEnabled = Encode(selected) != current;
         };
@@ -120,7 +144,7 @@ internal static class Appearance
             bool confirmed = false;
             try
             {
-                if (DesktopWallpaper.ReadColor() == current)
+                if (!SystemParameters.HighContrast && DesktopWallpaper.ReadColor() == current)
                     DesktopWallpaper.SetColor(wanted);
             }
             catch (Exception) { /* Check the resulting color below. */ }
@@ -133,13 +157,13 @@ internal static class Appearance
             catch (Exception)
             {
                 state.Text = ui.T("Current color unavailable. Refresh to retry.", "未能讀取底色，請重新整理。");
-                picker.IsEnabled = apply.IsEnabled = false;
+                input.IsEnabled = picker.IsEnabled = apply.IsEnabled = false;
             }
             ui.Report(confirmed ? ui.T("Desktop color confirmed.", "已確認桌面底色。")
                 : ui.T("The selected color was not confirmed.", "未能確認所揀嘅顏色。"));
         };
         Load();
         return ui.Section(title, Note(ui.T("Visible around a picture that does not fill the screen, or when there is no picture.",
-            "圖片未填滿螢幕或者冇圖片時，就會見到底色。")), state, sample, picker, apply);
+            "圖片未填滿螢幕或者冇圖片時，就會見到底色。")), state, sample, picker, Label(caption), input, validation, apply);
     }
 }

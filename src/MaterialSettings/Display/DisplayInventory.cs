@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace MaterialSettings.Display;
 
-internal sealed record ScreenInfo(int X, int Y, int Width, int Height, int Rate,
+internal sealed record ScreenInfo(string Source, int X, int Y, int Width, int Height, int Rate,
     int Bits, int Rotation, bool Primary, SortedDictionary<string, SortedSet<int>> Modes)
 {
     public string Resolution => $"{Width} × {Height}";
@@ -64,7 +64,7 @@ internal static class DisplayInventory
                 if (!modes.TryGetValue(key, out var rates)) modes[key] = rates = [];
                 rates.Add(mode.Rate);
             }
-            result.Add(new(current.X, current.Y, current.Width, current.Height,
+            result.Add(new(device.Name, current.X, current.Y, current.Width, current.Height,
                 current.Rate, current.Bits, current.Rotation, (device.State & 4) != 0, modes));
         }
         return result;

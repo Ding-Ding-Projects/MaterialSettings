@@ -10,9 +10,12 @@ namespace MaterialSettings.Display;
 
 internal static class BackgroundPanel
 {
-    public static FrameworkElement Create(PanelView ui)
+    public static FrameworkElement Create(PanelView ui, bool lockPreview = false)
     {
-        string title = ui.T("Desktop picture", "桌面圖片");
+        string title = lockPreview ? ui.T("Lock screen preview", "鎖定畫面預覽") : ui.T("Desktop picture", "桌面圖片");
+        if (SystemParameters.HighContrast && !lockPreview)
+            return ui.Section(title, Note(ui.T("Desktop pictures may be hidden by high contrast. Changes are disabled.",
+                "高對比模式可能會隱藏桌面圖片，暫時唔可以更改。")));
         if (ui.Private)
             return ui.Section(title, Note(ui.T("Privacy mode hides personal pictures and disables changes.",
                 "私隱模式會隱藏個人圖片，亦唔可以更改設定。")));
@@ -39,7 +42,7 @@ internal static class BackgroundPanel
 
         void Update()
         {
-            preview.Stretch = fit.SelectedIndex switch
+            preview.Stretch = lockPreview ? Stretch.UniformToFill : fit.SelectedIndex switch
             {
                 2 => Stretch.Fill, 4 => Stretch.UniformToFill, _ => Stretch.Uniform
             };
@@ -121,11 +124,18 @@ internal static class BackgroundPanel
             };
             if (picker.ShowDialog(Window.GetWindow(browse)) == true) Choose(picker.FileName, false);
         };
+        if (lockPreview)
+        {
+            preview.Stretch = Stretch.UniformToFill;
+            return ui.Section(title, Note(ui.T("Browse or drop an image to try a center crop. Windows manages the lock screen and status widgets.",
+                "瀏覽或者拖入圖片試吓置中裁剪。鎖定畫面同狀態小工具由 Windows 管理。")), frame, state, feedback, browse,
+                Note(ui.T("Preview only. The current lock screen image is not read or changed.", "只供預覽，唔會讀取或者更改現有鎖定畫面圖片。")));
+        }
         reset.Click += (_, _) => Reload();
         fit.SelectionChanged += (_, _) => Update();
         apply.Click += (_, _) =>
         {
-            if (candidate == null || previous < 0) return;
+            if (SystemParameters.HighContrast || candidate == null || previous < 0) return;
             string requested = candidate;
             int placement = fit.SelectedIndex;
             bool confirmed = false;
