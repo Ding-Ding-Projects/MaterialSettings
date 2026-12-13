@@ -18,6 +18,8 @@ function Install-RequiredTools {
         if ($silent) { throw "Installation needs consent. Run build.bat interactively to install $($Packages -join ', ')." }
         $arguments = '-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -File "' + $PSCommandPath + '" --bootstrap'
         if ($pack) { $arguments += ' --package' }
+        if ($Packages -contains 'python314') { $arguments += ' --pdf' }
+        if ($Packages -contains 'nodejs-lts') { $arguments += ' --companions' }
         $child = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $arguments -Verb RunAs -PassThru -Wait
         if ($child.ExitCode -ne 0) { throw "Dependency setup stopped ($($child.ExitCode))." }
         Update-ProcessEnvironment
@@ -42,6 +44,8 @@ $missing = @()
 if (-not (Test-DotNetSdk)) { $missing += 'dotnet-10.0-sdk' }
 if ($pack -and -not (Get-Command gh.exe -ErrorAction SilentlyContinue)) { $missing += 'gh' }
 if ($pack -and -not (Get-Command git.exe -ErrorAction SilentlyContinue)) { $missing += 'git' }
+if ($args -contains '--companions' -and -not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) { $missing += 'nodejs-lts' }
+if ($args -contains '--pdf' -and -not (Get-Command py.exe -ErrorAction SilentlyContinue)) { $missing += 'python314' }
 if ($missing.Count) { Install-RequiredTools -Packages $missing }
 if (-not (Test-DotNetSdk)) { throw 'The .NET 10 SDK was not found after setup.' }
 if ($pack) {
@@ -55,4 +59,17 @@ Write-Host "Using .NET SDK $(dotnet.exe --version)"
 $restoreArgs = @('restore','MaterialSettings.slnx','--nologo')
 if ($args -contains '--portable' -or $pack) { $restoreArgs += @('--runtime','win-x64','-p:SelfContained=true') }
 & dotnet.exe @restoreArgs
-exit $LASTEXITCODE
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+if ($args -contains '--pdf') {
+    if (!(Test-Path -LiteralPath 'artifacts\guide-tools\Scripts\python.exe')) {
+        & py.exe -3.14 -m venv artifacts\guide-tools
+        if ($LASTEXITCODE) { throw 'The PDF tools need 64-bit Python 3.14.' }
+    }
+    & ".\artifacts\guide-tools\Scripts\python.exe" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r scripts\guide-requirements.txt
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
+if ($args -contains '--docs' -or $args -contains '--pdf' -or $args -contains '--companions') {
+    & dotnet.exe restore tools\GuideCompiler\GuideCompiler.csproj --nologo
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
+exit 0

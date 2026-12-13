@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
-$permitted = '/s','--silent','--run','--test','--portable','--package','--docs','--companions'
+$permitted = '/s','--silent','--run','--test','--portable','--package','--docs','--pdf','--companions'
 foreach ($option in $args) { if ($option -notin $permitted) { throw "Unknown build option $option" } }
 $portable = $args -contains '--portable' -or $args -contains '--package'
 $project = 'src\MaterialSettings\MaterialSettings.csproj'
@@ -15,6 +15,12 @@ if ((Test-Path -LiteralPath '.git') -and (Get-Command git.exe -ErrorAction Silen
     $pending = & git.exe status --porcelain=v1 --untracked-files=normal -- src scripts build.bat global.json
     if ($LASTEXITCODE) { throw 'Unable to determine build inputs.' }
     if ($pending) { $revision += '-modified' }
+}
+if (!(Test-Path -LiteralPath '.git') -and (Test-Path -LiteralPath 'source-manifest.json')) {
+    $snapshot = Get-Content -Raw -LiteralPath 'source-manifest.json' | ConvertFrom-Json
+    if ($snapshot.revision -notmatch '^[a-f0-9]{40}$') { throw 'Missing source bundle revision.' }
+    $revision = $snapshot.revision
+    $updated = ([DateTimeOffset]::Parse([string]$snapshot.updated)).ToString('o')
 }
 $props = @('-c','Release','--no-restore','--nologo',"-p:SourceRevisionId=$revision","-p:SourceUpdated=$updated")
 if ($portable) {
@@ -43,6 +49,21 @@ function Get-FileDigest([string]$File) {
 } | ConvertTo-Json | Set-Content artifacts\build.json -Encoding UTF8
 if ($args -contains '--test') {
     & dotnet.exe 'tests\MaterialSettings.Tests\bin\Release\net10.0-windows10.0.19041.0\MaterialSettings.Tests.dll'
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
+if ($args -contains '--docs' -or $args -contains '--pdf' -or $args -contains '--companions') {
+    & dotnet.exe build tools\GuideCompiler\GuideCompiler.csproj @props
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    if (!$updated) { $updated = 'unavailable' }
+    & dotnet.exe tools\GuideCompiler\bin\Release\net10.0-windows10.0.19041.0\GuideCompiler.dll $revision $updated
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
+if ($args -contains '--pdf') {
+    & ".\artifacts\guide-tools\Scripts\python.exe" scripts\guide_pdf.py
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
+if ($args -contains '--companions') {
+    & node.exe companions\package.cjs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 if ($args -contains '--run') { Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) }
