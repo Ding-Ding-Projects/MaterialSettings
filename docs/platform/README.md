@@ -2,9 +2,21 @@
 
 Material Settings has 220 internal detail destinations. An internal page can provide editable controls, a live reading, a preview, a guided Windows handoff, or a combination. A page count is not a count of settings that the program can change.
 
+## Find a page by what you can do
+
+Open **Home → All settings**. Enter a page or control name in English or Cantonese, or open the adjacent pattern builder. Select a page type. Expand a matching category, then select a row to open it.
+
+| Filter | Pages | What it means |
+| --- | ---: | --- |
+| Adjust here | 33 | At least one direct device or Windows preference editor. Other options on the same page can still require Windows. |
+| Inspect or preview | 85 | Check device details, browse an inventory or try an example locally. Use Windows for the system change. |
+| Continue in Windows | 102 | Read the task steps, then use the external arrow to continue in Windows. Some destinations open their parent page. |
+
+The filters describe the available types of workflow. They do not assume that your driver, organization or current session allows an action. Read-only mode keeps device actions disabled.
+
 ## Native control groups
 
-The shared setting service currently has 54 definitions on 15 detail pages. A hardware or policy restriction can make a particular value unavailable. Sliders and drop-downs show proposed values before Apply. Switches request the change on activation. If Windows reports an unexpected value the row reports that result and offers refresh.
+The shared setting service currently has 54 distinct definitions on 15 primary detail pages. Six additional detail pages share these same controls. Both default audio pages, Sticky Keys, Filter Keys, Notifications and Fonts now offer the relevant controls directly. Mouse scrolling also shares the wheel scroll counts. A hardware or policy restriction can make a particular value unavailable. Sliders and drop-downs show proposed values before Apply. Switches request the change on activation. If Windows reports an unexpected value the row reports that result and offers refresh.
 
 | Page | Definitions |
 | --- | ---: |

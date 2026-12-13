@@ -49,7 +49,7 @@ var pages=SettingsCatalog.Pages.Select(page=>
     var g=SettingGuides.All[page.Id];
     return new {page.Id,page.CategoryId,page.Title,page.Cantonese,page.Summary,page.SummaryCantonese,page.Keywords,
         page.Glyph,page.ParentId,route=page.Route??page.Id,g.Task,g.TaskCantonese,g.Steps,g.StepsCantonese,g.Caveat,g.CaveatCantonese,
-        nativeCount=DeviceControls.All.Count(item=>item.Page==page.Id)};
+        nativeCount=DeviceControls.ForPage(page.Id).Count(),workflow=SettingWorkflows.For(page.Id).ToString()};
 }).ToArray();
 if (pages.Length != 220 || SettingGuides.All.Count!=pages.Length || SettingsCatalog.Categories.Count!=11)
     throw new InvalidDataException("Reconcile the reviewed settings inventory before publication.");

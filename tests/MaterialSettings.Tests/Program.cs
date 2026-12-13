@@ -17,6 +17,23 @@ internal static class Program
         try
         {
             CheckCatalog();
+            var workflows=SettingsCatalog.Pages.GroupBy(p=>SettingWorkflows.For(p.Id)).ToDictionary(g=>g.Key,g=>g.Count());
+            Console.WriteLine("Workflows " + string.Join(", ",workflows.Select(x=>x.Key+" "+x.Value)));
+            Check(workflows.Count==3 && workflows.Values.Sum()==220,"all workflow groups represented");
+            Check(workflows[WorkflowKind.Edit]==33 && workflows[WorkflowKind.Inspect]==85 &&
+                  workflows[WorkflowKind.Windows]==102,"reviewed workflow inventory");
+            Check(DeviceControls.ForPage("sound-defaultinputproperties").Select(c=>c.Id).SequenceEqual(
+                  ["microphone-level","microphone-mute"]),"input page uses recording controls only");
+            Check(DeviceControls.ForPage("accessibility-filter-keys").Single().Id=="keyboard-filter-keys",
+                  "filter keys has its own direct editor");
+            Check(DeviceControls.ForPage("mouse-scrolling").Select(c=>c.Id).Distinct().Count()==3,
+                  "wheel routing and two scroll counts are available together");
+            Check(DeviceControls.All.All(c=>SettingWorkflows.For(c.Page)==WorkflowKind.Edit),"all editable controls categorized");
+            Check(SettingWorkflows.For("regionformatting")==WorkflowKind.Edit && SettingWorkflows.For("apps-volume")==WorkflowKind.Edit,
+                "additional platform and mixer editors classified");
+            Check(SettingWorkflows.For("privacy-webcam")==WorkflowKind.Inspect &&
+                SettingWorkflows.For("nightlight")==WorkflowKind.Inspect && SettingWorkflows.For("signinoptions")==WorkflowKind.Windows,
+                "preview, privacy and sign-in distinctions");
             CheckWallpaper();
             CheckPermissions();
             CheckEndpointIdentity();
