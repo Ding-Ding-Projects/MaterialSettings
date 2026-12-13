@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace MaterialSettings.Display;
 
-internal static class DesktopWallpaper
+internal static partial class DesktopWallpaper
 {
     // IDesktopWallpaper, in Windows SDK vtable order through GetPosition.
     [ComImport, Guid("B92B56A9-8B55-4E14-9A89-0199BBB6F93B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -17,6 +17,12 @@ internal static class DesktopWallpaper
         void GetBackgroundColor(out uint color);
         void SetPosition(int position);
         void GetPosition(out int position);
+        void SetSlideshow([MarshalAs(UnmanagedType.Interface)] IShellItems items);
+        void GetSlideshow([MarshalAs(UnmanagedType.Interface)] out IShellItems items);
+        void SetSlideshowOptions(uint flags, uint milliseconds);
+        void GetSlideshowOptions(out uint flags, out uint milliseconds);
+        void AdvanceSlideshow([MarshalAs(UnmanagedType.LPWStr)] string? monitor, int direction);
+        void GetStatus(out uint status);
     }
 
     [StructLayout(LayoutKind.Sequential)]

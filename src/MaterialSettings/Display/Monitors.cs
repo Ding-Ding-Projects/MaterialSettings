@@ -7,7 +7,7 @@ namespace MaterialSettings.Display;
 
 internal static class Monitors
 {
-    public static FrameworkElement Create(PanelView ui, bool advanced)
+    public static FrameworkElement Create(PanelView ui, string pageId)
     {
         var page = new StackPanel();
         var picker = Picker(ui.T("Select a display", "選擇顯示器"));
@@ -18,7 +18,7 @@ internal static class Monitors
         var section = ui.Section(ui.T("Desktop layout", "桌面排列"), diagram, state, picker, refresh);
         page.Children.Add(section);
         page.Children.Add(facts);
-        if (!advanced) page.Children.Add(Brightness.Create(ui));
+        if (pageId == "display") page.Children.Add(Brightness.Create(ui));
         List<ScreenInfo> screens = [];
 
         void Draw()
@@ -84,7 +84,14 @@ internal static class Monitors
                 Note(ui.T($"Desktop origin ({screen.X}, {screen.Y})  ·  Rotation {screen.Rotation * 90}°",
                     $"桌面原點 ({screen.X}, {screen.Y})  ·  旋轉 {screen.Rotation * 90}°")),
                 Note(ui.T($"{screen.Bits} bits per pixel", $"每像素 {screen.Bits} 位元"))));
-            if (advanced) facts.Children.Add(ModeBrowser(ui, screen));
+            if (pageId == "display-advanced") facts.Children.Add(ModeBrowser(ui, screen));
+            if (pageId == "display-scale") facts.Children.Add(DisplayDetails.Scale(ui, screen));
+            if (pageId is "display-hdr" or "display-advanced") facts.Children.Add(DisplayDetails.Hdr(ui, screen));
+            if (pageId == "display-multiple")
+                facts.Children.Add(ui.Section(ui.T("Desktop bounds", "桌面範圍"),
+                    Label(ui.T($"Active desktops · {screens.Count}", $"使用中桌面 · {screens.Count}")),
+                    Note(ui.T("Top left to bottom right in pixels", "由左上角至右下角，以像素計算")),
+                    Label($"({screen.X}, {screen.Y})  →  ({screen.X + screen.Width}, {screen.Y + screen.Height})")));
         };
         diagram.SizeChanged += (_, _) => Draw();
         refresh.Click += (_, _) => Reload();
