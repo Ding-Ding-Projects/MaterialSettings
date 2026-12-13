@@ -85,7 +85,7 @@ internal static class DeviceInventory
         List<DeviceItem> items = [];
         string filter = usb ? @"DeviceID LIKE 'USB\\%'" : "PNPClass = 'WPD'";
         using var search = new ManagementObjectSearcher(
-            $"SELECT Name, Manufacturer, PNPClass, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE Present = TRUE AND {filter}");
+            $"SELECT Name, Manufacturer, PNPClass, ConfigManagerErrorCode, Service FROM Win32_PnPEntity WHERE Present = TRUE AND {filter}");
         using var results = search.Get();
         foreach (ManagementObject device in results)
         using (device)
@@ -97,7 +97,19 @@ internal static class DeviceInventory
                 uint code => t($"Device Manager code {code}", $"裝置管理員代碼 {code}"),
                 _ => t("Status unavailable", "未能讀取狀態")
             };
-            items.Add(new(name, state, $"{device["Manufacturer"]} · {device["PNPClass"]}"));
+            var detail = $"{device["Manufacturer"]} · {device["PNPClass"]}";
+            if (!usb)
+            {
+                detail += "\n" + ((device["Service"] as string)?.ToUpperInvariant() switch
+                {
+                    "WUDFWPDMTP" => t("Media Transfer Protocol driver", "媒體傳輸通訊協定驅動程式"),
+                    "WUDFWPDFS" => t("Portable file system driver", "可攜式檔案系統驅動程式"),
+                    _ => t("Windows Portable Devices interface", "Windows 可攜式裝置介面")
+                });
+                detail += "\n" + t("This is a local connection. Check phone linking separately in Windows Settings.",
+                    "呢個係本機連線。請另外喺 Windows 設定確認手機連結狀態。");
+            }
+            items.Add(new(name, state, detail));
         }
         return items;
     }
