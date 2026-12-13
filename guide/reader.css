@@ -132,7 +132,14 @@ header {
 nav a { min-height: 48px; padding: 10px 14px; font-size: .93rem; font-weight: 500; border-radius: 23px }
 nav a[aria-current] { background: var(--select); color: var(--accent); font-weight: 700 }
 nav a:hover { background: var(--soft) }
-nav a small { margin-left: auto; font-size: .79rem; font-variant-numeric: tabular-nums }
+nav a > span { min-width: 0 }
+nav a small, .row > small {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+nav a small { margin-left: auto; min-width: 2ch; text-align: end; font-size: .79rem }
 nav svg { width: 20px; color: var(--muted) }
 nav a[aria-current] svg { color: currentColor; stroke-width: 2.5 }
 nav h2 { border-top: 1px solid var(--line); margin: 15px 0 6px; padding: 20px 14px 6px; font-size: .85rem; color: var(--muted); letter-spacing: 0 }
