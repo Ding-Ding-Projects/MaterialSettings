@@ -6,7 +6,7 @@ public partial class MainWindow
 {
     private void BuildGuide()
     {
-        Heading(T("Help & shortcuts","說明同快捷鍵"),VersionLabel);
+        Heading(Core.DirectoryIndex.Guide.Name(_language),VersionLabel);
         Add(SectionLabel(T("Try a task","試下呢啲操作")));
         Add(Group([
             ActionRow("\uE767",T("Adjust sound","調校聲音"),T("Choose Output volume, move the slider, then choose Apply. The displayed value comes from the endpoint.",

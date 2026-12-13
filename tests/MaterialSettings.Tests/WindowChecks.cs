@@ -35,7 +35,7 @@ internal sealed class WindowChecks(MainWindow window, string output)
         string output = Path.Combine(options.Profile,"runs",Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
         var store = new PreferenceStore(options.Profile);
-        if (args.Contains("--matrix") || args.Contains("--inventory") || args.Contains("--gallery"))
+        if (args.Contains("--matrix") || args.Contains("--inventory") || args.Contains("--gallery") || args.Contains("--scales"))
         {
             var prefs = new Preferences { SetupComplete=true, Motion=false, Sounds=false, Privacy=true,
                 Theme=args.Contains("--dark")? Appearance.Dark : Appearance.Light,
@@ -75,12 +75,29 @@ internal sealed class WindowChecks(MainWindow window, string output)
     private async Task Execute(string[] args,PreferenceStore store)
     {
         await Settle(1100);
+        if (args.Contains("--scales"))
+        {
+            foreach (var size in new[] { (w:1280, h:900), (w:360, h:440) })
+            {
+                window.Width=size.w;
+                window.Height=size.h;
+                await Settle(440);
+                foreach (string target in new[]{"home", "system", "personalization", "preferences", "guide"})
+                {
+                    var entry=DirectoryIndex.Resolve(target);
+                    await NavigateThroughSearch(target,entry.Title);
+                    foreach(int density in new[]{96,120,144,192})
+                        await Snapshot($"{target}-{size.w}x{size.h}-{density}dpi",density);
+                }
+            }
+            return;
+        }
         if (args.Contains("--inventory"))
         {
             foreach(var category in SettingsCatalog.Categories)
             {
                 await Invoke("Nav."+category.Id,40);
-                AssertId("Heading", category.Title);
+                AssertId("Heading",args.Contains("--cantonese") ? category.Cantonese : category.Title);
                 foreach (var page in SettingsCatalog.Pages.Where(x=>x.CategoryId==category.Id))
                 {
                     await NavigateThroughSearch(page.Id,page.Title);
@@ -250,14 +267,14 @@ internal sealed class WindowChecks(MainWindow window, string output)
             dpi=VisualTreeHelper.GetDpi(_root).PixelsPerInchX, elements=items.Length, overflow=bounds });
     }
 
-    private async Task Snapshot(string id)
+    private async Task Snapshot(string id, int density=96)
     {
         await Settle(210);
         Observe(id);
-        var width=(int)Math.Ceiling(_root.ActualWidth);
-        var height=(int)Math.Ceiling(_root.ActualHeight);
+        var width=(int)Math.Ceiling(_root.ActualWidth*density/96);
+        var height=(int)Math.Ceiling(_root.ActualHeight*density/96);
         if (width<=0||height<=0||width>4000||height>4000) throw new InvalidDataException("Unexpected client size");
-        var bitmap=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
+        var bitmap=new RenderTargetBitmap(width,height,density,density,PixelFormats.Pbgra32);
         bitmap.Render(_root);
         var encoder=new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -265,6 +282,6 @@ internal sealed class WindowChecks(MainWindow window, string output)
         using(var stream=File.Create(path)) encoder.Save(stream);
         File.AppendAllText(Path.Combine(output,"frames.jsonl"),JsonSerializer.Serialize(new{
             id,width,height,hash=Hash(path),at=DateTimeOffset.UtcNow,
-            method="WPF RenderTargetBitmap at 96 DPI",hwnd=new WindowInteropHelper(window).Handle.ToInt64()})+"\n");
+            method=$"WPF RenderTargetBitmap at {density} DPI",hwnd=new WindowInteropHelper(window).Handle.ToInt64()})+"\n");
     }
 }

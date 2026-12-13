@@ -105,7 +105,7 @@ public partial class MainWindow
             (T("Preferences","程式偏好"),"\uE713","Ctrl+,",()=>Navigate("preferences")),
             (T("Switch light or dark theme","切換淺色或深色"),"\uE793","",()=>{_prefs.Theme=Theme.Dark?Appearance.Light:Appearance.Dark;Consumed(true);}),
             (T("Refresh","重新整理"),"\uE72C","F5",()=>Render(true)),
-            (T("Help & shortcuts","說明與快捷鍵"),"\uE897","F1",()=>Navigate("guide")),
+            (DirectoryIndex.Guide.Name(_language),"\uE897","F1",()=>Navigate("guide")),
             (T("Run setup again","再行一次設定精靈"),"\uE768","",StartWizard),
             (T("Load personal wording","載入個人詞語"),"\uE8E5","",PickWording)
         };

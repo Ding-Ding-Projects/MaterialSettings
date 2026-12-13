@@ -214,7 +214,7 @@ public partial class MainWindow
         if (_prefs.Tabs.Contains(_page)) Add("\uE711",T("Close tab","關閉分頁"), () => CloseTab(_page));
         Add("\uE8A9",T("All settings","所有設定"), () => Navigate("all"));
         Add("\uE713",T("Preferences","程式偏好"), () => Navigate("preferences"));
-        Add("\uE897",T("Help & shortcuts","說明與快捷鍵"), () => Navigate("guide"));
+        Add("\uE897",DirectoryIndex.Guide.Name(_language), () => Navigate("guide"));
         if (_page != "home" && Current.Target != null)
             Add("\uE8A7",T("Open in Windows Settings","喺 Windows 設定開啟"), () => { CloseLayer(); Handoff(Current); });
         FirstInSheet();
