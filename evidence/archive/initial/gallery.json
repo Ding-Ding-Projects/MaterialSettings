@@ -1,0 +1,44 @@
+[
+  {
+    "Id": "home",
+    "Title": "Home and pinned settings",
+    "Alt": "The Home view shows device details hidden, quick controls, theme choices and pinned settings.",
+    "Sha256": "eb5e0315c33eae97728524420aaee25b8790824d2ca0509655d5db6746540324"
+  },
+  {
+    "Id": "welcome",
+    "Title": "Choose a language",
+    "Alt": "The first step of setup offers English, Cantonese and a bilingual option.",
+    "Sha256": "046fa9eb04addbdb9c2871738a7a9d3f776c5d28c76541bd1ff840ecab931f08"
+  },
+  {
+    "Id": "system",
+    "Title": "System settings",
+    "Alt": "System category with Display, Sound, Notifications, Power and battery, Storage and Multitasking.",
+    "Sha256": "4d3c1b18ae7f13325e57853fcc9475df42a426e9a32764484ad9788feb681eea"
+  },
+  {
+    "Id": "personalization",
+    "Title": "Personalization in dark mode",
+    "Alt": "Bilingual theme selector with choices for backgrounds, colors and themes.",
+    "Sha256": "090d0772909a942088d8f8e1a279eac8eacf897034c086c4be3d946a331acdc8"
+  },
+  {
+    "Id": "help",
+    "Title": "Keyboard help in Cantonese",
+    "Alt": "A Cantonese help page with keyboard shortcuts and links to common tasks.",
+    "Sha256": "ce0fdc411354328f13c60f7baf0d74b0378608edd00a23480c081e4b3b94458c"
+  },
+  {
+    "Id": "narrow-home",
+    "Title": "Home in a narrow window",
+    "Alt": "Navigation and search move to separate lines above a single column of settings.",
+    "Sha256": "a111c98f4c021bad15515d94c1d5dd12d8ec800eb09986f153be923a7a0adca1"
+  },
+  {
+    "Id": "narrow-drawer",
+    "Title": "Narrow navigation drawer",
+    "Alt": "The category drawer shows the English and Cantonese labels in a scrollable list.",
+    "Sha256": "2d0e328c674a6a00a40beee0802f0803d0eff519f86f8fcd37ab0ddd7c603525"
+  }
+]

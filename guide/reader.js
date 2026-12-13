@@ -132,6 +132,11 @@
         <a href="#categories">${t('All categories','所有分類')}</a></div>
       <div class="featured">${featured.map(pageRow).join('')}</div>
       ${demo()}
+      <h2>${t('Downloads for Windows','Windows 下載')}</h2>
+      <p>${t('The executables are unsigned. Check the hashes on the release page before opening a download.','執行檔未有簽署，開啟之前請先喺發佈頁核對雜湊值。')}</p>
+      ${group(row(repo+'/releases/latest/download/MaterialSettings.exe',t('Portable desktop','便攜桌面版'),t('Self-contained x64 executable','獨立執行嘅 x64 檔案'),'download') +
+        row(repo+'/releases/latest/download/MaterialSettings-Guide.pdf',t('Phone edition','手機版'),t('Open the full PDF with a linked index.','開啟有連結目錄嘅完整 PDF。'),'articles') +
+        row(repo+'/releases/latest',t('Release files and checksums','發佈檔案同校驗碼'),t('Installer, offline Guide, Builder and SHA-256 list.','安裝程式、離線指南、建置工具同 SHA-256 清單。'),'download'))}
       <h2>${t('Explore the guide','探索指南')}</h2>
       ${group(row('#categories',t('All categories','所有分類'),t(pages.length + ' tasks in ' + categories.length + ' categories',categories.length + ' 個分類，共 ' + pages.length + ' 個操作'),'apps') +
         row('#articles',t('Articles & wiki','文章同百科'),t('Read the project documentation.','閱讀專案文件。'),'articles') +
@@ -297,7 +302,7 @@
           <button id="regex" aria-expanded="false" aria-controls="patterns" title="${t('Regex builder','正規表示式工具')}" aria-label="${t('Regex builder','正規表示式工具')}">.*</button>
         </div>
         <button class="square" id="prefs" title="${preferences}" aria-label="${preferences}">${icon('preferences')}</button>
-        <a class="download" href="${repo}/releases/latest" aria-label="${t('Download','下載')}">${icon('download')}<span>${t('Download','下載')}</span></a>
+        <a class="download" href="${repo}/releases/latest/download/Setup.exe" aria-label="${t('Download Windows installer','下載 Windows 安裝程式')}">${icon('download')}<span>${t('Download','下載')}</span></a>
       </header>
       <div class="layout">
         <nav aria-label="${menu}">${navigation()}</nav>

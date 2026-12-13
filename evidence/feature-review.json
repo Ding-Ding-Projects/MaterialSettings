@@ -1,0 +1,730 @@
+{
+  "schema": 1,
+  "product": "Material Settings",
+  "reviewedSource": "c0b9d388a93a801ad23faa62fabfa390bbd831ba",
+  "scope": "Engineering review of the wider product and distribution checklist. These entries are separate from the 220 Settings pages. Partial includes evidence gaps. Missing means no implementation was identified for the broader capability.",
+  "counts": {
+    "Conditional or outside this product": 16,
+    "Partial or unverified": 72,
+    "Missing": 46,
+    "Verified": 6
+  },
+  "checks": [
+    {
+      "ordinal": 1,
+      "title": "Employment document naming",
+      "status": "Conditional or outside this product",
+      "reason": "No employment document workflow."
+    },
+    {
+      "ordinal": 2,
+      "title": "Languages",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 3,
+      "title": "Tone and emoji",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 4,
+      "title": "Local vocabulary import",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 5,
+      "title": "Vocabulary drop",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 6,
+      "title": "School mode",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 7,
+      "title": "Spoken narration",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 8,
+      "title": "Action sounds",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 9,
+      "title": "Scheduled settings",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 10,
+      "title": "Display name",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 11,
+      "title": "Low-stimulation controls",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 12,
+      "title": "Food catalog",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 13,
+      "title": "Food photography",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 14,
+      "title": "Material Design 3",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 15,
+      "title": "Task navigation",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 16,
+      "title": "Motion controls",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 17,
+      "title": "Primary action sheen",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 18,
+      "title": "Live charts",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 19,
+      "title": "Reminder",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 20,
+      "title": "Pending updates",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 21,
+      "title": "Appearance editor",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 22,
+      "title": "Color picker",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 23,
+      "title": "Logo controls",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 24,
+      "title": "Overlay panels",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 25,
+      "title": "Filter sections",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 26,
+      "title": "Accessibility and sizing",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 27,
+      "title": "Working controls",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 28,
+      "title": "Onboarding",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 29,
+      "title": "Extension support",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 30,
+      "title": "Tabs",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 31,
+      "title": "Regular expressions",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 32,
+      "title": "Command palette",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 33,
+      "title": "Context menus",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 34,
+      "title": "Menu shortcuts",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 35,
+      "title": "Rich controls",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 36,
+      "title": "Guided forms",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 37,
+      "title": "Context help",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 38,
+      "title": "Setting explanations",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 39,
+      "title": "Pinning settings",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 40,
+      "title": "Profile and save folders",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 41,
+      "title": "File and folder drops",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 42,
+      "title": "Blank editors",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 43,
+      "title": "Destructive confirmations",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 44,
+      "title": "Element locks",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 45,
+      "title": "Support tickets",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 46,
+      "title": "Unlock sequence",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 47,
+      "title": "Authenticator",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 48,
+      "title": "QR pairing",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 49,
+      "title": "Free default",
+      "status": "Verified"
+    },
+    {
+      "ordinal": 50,
+      "title": "First account ownership",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 51,
+      "title": "Private incident log",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 52,
+      "title": "History",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 53,
+      "title": "Exports",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 54,
+      "title": "Bulk actions",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 55,
+      "title": "Changelog",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 56,
+      "title": "Offline guide",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 57,
+      "title": "Provider text",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 58,
+      "title": "Notifications",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 59,
+      "title": "Dockable workspaces",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 60,
+      "title": "Rich text",
+      "status": "Conditional or outside this product",
+      "reason": "No rich-text editing fields in this workspace."
+    },
+    {
+      "ordinal": 61,
+      "title": "Conversion tools",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 62,
+      "title": "Base64",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 63,
+      "title": "Type generation",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 64,
+      "title": "Virtual disks",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 65,
+      "title": "Remote packing",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 66,
+      "title": "Virtual machine manager",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 67,
+      "title": "Installer authoring",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 68,
+      "title": "Container app builder",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 69,
+      "title": "Minecraft server manager",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 70,
+      "title": "Allowlist approvals",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 71,
+      "title": "World generation",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 72,
+      "title": "Local models",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 73,
+      "title": "API client",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 74,
+      "title": "External editors",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 75,
+      "title": "Download integration",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 76,
+      "title": "Publication tools",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 77,
+      "title": "Progress recovery",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 78,
+      "title": "Job queues",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 79,
+      "title": "Drawing",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 80,
+      "title": "Completeness checks",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 81,
+      "title": "Version and time",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 82,
+      "title": "Runtime evidence",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 83,
+      "title": "Screen recording",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 84,
+      "title": "Design comparison",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 85,
+      "title": "Design source",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 86,
+      "title": "Layout matrix",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 87,
+      "title": "Standalone public gallery",
+      "status": "Conditional or outside this product",
+      "reason": "The separate public gallery is triggered by a specific account condition that has not occurred."
+    },
+    {
+      "ordinal": 88,
+      "title": "Documentation website",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 89,
+      "title": "Phone layouts",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 90,
+      "title": "Installer download",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 91,
+      "title": "Feature articles",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 92,
+      "title": "Font packaging",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 93,
+      "title": "Shared link previews",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 94,
+      "title": "About homepage",
+      "status": "Verified"
+    },
+    {
+      "ordinal": 95,
+      "title": "Authenticated vocabulary",
+      "status": "Conditional or outside this product",
+      "reason": "No restricted web content or sign-in on the public reader."
+    },
+    {
+      "ordinal": 96,
+      "title": "Private guide",
+      "status": "Conditional or outside this product",
+      "reason": "The project is public. An offline guide is still provided."
+    },
+    {
+      "ordinal": 97,
+      "title": "Phone PDF",
+      "status": "Verified"
+    },
+    {
+      "ordinal": 98,
+      "title": "Project status integration",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 99,
+      "title": "Discord relay",
+      "status": "Conditional or outside this product",
+      "reason": "Specific to the status service."
+    },
+    {
+      "ordinal": 100,
+      "title": "Incident dispatch",
+      "status": "Conditional or outside this product",
+      "reason": "Specific to the status service."
+    },
+    {
+      "ordinal": 101,
+      "title": "Display hardware",
+      "status": "Conditional or outside this product",
+      "reason": "Suspended status hardware integration."
+    },
+    {
+      "ordinal": 102,
+      "title": "Build entrypoints",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 103,
+      "title": "Fresh build and run",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 104,
+      "title": "Interactive configuration",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 105,
+      "title": "Dependency setup",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 106,
+      "title": "Bundled runtime",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 107,
+      "title": "Squirrel installer",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 108,
+      "title": "PATH integration",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 109,
+      "title": "Local publishing",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 110,
+      "title": "Signing restrictions",
+      "status": "Verified"
+    },
+    {
+      "ordinal": 111,
+      "title": "Automatic updates",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 112,
+      "title": "Application icon",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 113,
+      "title": "Hosted release",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 114,
+      "title": "Timing",
+      "status": "Verified"
+    },
+    {
+      "ordinal": 115,
+      "title": "Line counts",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 116,
+      "title": "Release imagery",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 117,
+      "title": "Release names",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 118,
+      "title": "CI setup",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 119,
+      "title": "Runner selection",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 120,
+      "title": "Encrypted build",
+      "status": "Conditional or outside this product",
+      "reason": "The project is public."
+    },
+    {
+      "ordinal": 121,
+      "title": "Disabled service animation",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 122,
+      "title": "README navigation",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 123,
+      "title": "Time estimate",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 124,
+      "title": "Contributor instructions",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 125,
+      "title": "Publication block",
+      "status": "Verified"
+    },
+    {
+      "ordinal": 126,
+      "title": "Build vocabulary lock",
+      "status": "Missing"
+    },
+    {
+      "ordinal": 127,
+      "title": "Delivery checklist",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 128,
+      "title": "Categorized docs",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 129,
+      "title": "API collections",
+      "status": "Conditional or outside this product",
+      "reason": "The desktop provides no HTTP API."
+    },
+    {
+      "ordinal": 130,
+      "title": "Wiki sync",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 131,
+      "title": "Handoff",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 132,
+      "title": "Continuation prompt",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 133,
+      "title": "Progress discussion",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 134,
+      "title": "Project tracking",
+      "status": "Partial or unverified"
+    },
+    {
+      "ordinal": 135,
+      "title": "Operations playbook",
+      "status": "Conditional or outside this product",
+      "reason": "Requires a full release closeout request."
+    },
+    {
+      "ordinal": 136,
+      "title": "Private prompt banner",
+      "status": "Conditional or outside this product",
+      "reason": "Specific to the private instruction source."
+    },
+    {
+      "ordinal": 137,
+      "title": "Portable instructions",
+      "status": "Conditional or outside this product",
+      "reason": "Specific to the private instruction source."
+    },
+    {
+      "ordinal": 138,
+      "title": "Private project profiles",
+      "status": "Conditional or outside this product",
+      "reason": "Specific to the private instruction source."
+    },
+    {
+      "ordinal": 139,
+      "title": "Roblox model inventory",
+      "status": "Conditional or outside this product",
+      "reason": "Desktop settings workspace, no Roblox content."
+    },
+    {
+      "ordinal": 140,
+      "title": "Roblox realism",
+      "status": "Conditional or outside this product",
+      "reason": "Desktop settings workspace, no Roblox content."
+    }
+  ]
+}

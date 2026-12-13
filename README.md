@@ -2,11 +2,15 @@
 
 A Windows 11 settings workspace in **C# and WPF**, with a Material Design 3 interface. Search in English or Cantonese, pin the settings you use most and compare a setting with a proposed change before applying it.
 
-[Download the latest build](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/latest) · [Read the field guide](https://ding-ding-projects.github.io/MaterialSettings/) · [Check native coverage](docs/platform/README.md) · [View the screenshot gallery](https://ding-ding-projects.github.io/MaterialSettings/#canvas)
+[Download the latest build](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/latest) · [Read the field guide](https://ding-ding-projects.github.io/MaterialSettings/) · [Cloudflare edition](https://materialsettings-ding-ding-projects.pages.dev/) · [Check native coverage](docs/platform/README.md) · [View the screenshot gallery](https://ding-ding-projects.github.io/MaterialSettings/#canvas)
 
 ![The main window in light mode with quick controls, theme choices and pinned settings](evidence/screens/home.png)
 
 ## Start here
+
+[Portable x64 executable](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/latest/download/MaterialSettings.exe) · [Windows installer](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/latest/download/Setup.exe) · [Phone PDF](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/latest/download/MaterialSettings-Guide.pdf)
+
+The executables are unsigned. Compare the downloaded files with the checksums on the release page.
 
 Choose **MaterialSettings.exe** for a self-contained x64 desktop build. Choose **Setup.exe** for the per-user installer. On first run, choose English, Hong Kong Cantonese or both, then choose a theme and pin settings. The desktop program runs locally.
 
@@ -37,6 +41,12 @@ Home and eleven categories lead to **220 internal detail pages**, including 97 n
 
 ## Screens from the desktop build
 
+| Find editors | Try a warmer display preview |
+| --- | --- |
+| ![All settings filtered to directly editable pages](evidence/screens/workflows.png) | ![Two landscape previews let you compare warmth without changing the display](evidence/screens/nightlight.png) |
+
+[View the color filter comparison](evidence/screens/filters.png)
+
 | First run | System |
 | --- | --- |
 | ![First-run language selection](evidence/screens/welcome.png) | ![System category and device links](evidence/screens/system.png) |
@@ -50,7 +60,7 @@ Home and eleven categories lead to **220 internal detail pages**, including 97 n
 
 </details>
 
-Screens came from the running WPF assembly in a private read-only session. [Source, times, screen sizes and original hashes](evidence/provenance.json) document each image.
+Screens came from the running WPF assembly in a private read-only session. [Source, times, screen sizes and original hashes](evidence/provenance.json) document each image. [Earlier screenshots](evidence/archive/README.md) remain separate.
 
 ## Build on Windows
 
@@ -72,4 +82,4 @@ Maintainers can run `build-installer.bat` without `--package-only` to publish a 
 
 ## Project records
 
-[Verification](docs/workspace/verification.md) · [Control boundaries](docs/architecture/controls.md) · [Prepared wiki](docs/wiki/README.md) · [Delivery checklist](ROADMAP.md) · [Engineering handoff](HANDOFF.md)
+[Current test report](evidence/validation/desktop.json) · [Verification](docs/workspace/verification.md) · [Control boundaries](docs/architecture/controls.md) · [Prepared wiki](docs/wiki/README.md) · [Delivery checklist](ROADMAP.md) · [Engineering handoff](HANDOFF.md)

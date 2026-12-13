@@ -1,5 +1,26 @@
 # Engineering handoff
 
-This is a new WPF project. The approved target is the Windows 11 Settings hierarchy with a Material Design 3 interface. The current implementation includes the navigation catalog, the native provider layer, display and personalization views, local preferences, search, first-run setup and the WPF shell. Native write tests use isolated providers. Live-device mutation, full interface coverage and distribution remain unverified.
+## Current product
 
-Read [the control contract](docs/architecture/controls.md) before adding platform calls. Use the [checklist](ROADMAP.md) to distinguish work in progress from verified behavior.
+The [desktop source](src/MaterialSettings) targets Windows x64 and .NET 10. The [current reviewed WPF revision](https://github.com/Ding-Ding-Projects/MaterialSettings/commit/c0b9d388a93a801ad23faa62fabfa390bbd831ba) contains the workflow filter and regional, audio and display panels. The catalog has 220 unique detail destinations. Of these, 33 expose direct editors, 85 provide readings or previews and 102 guide the user to Windows. Those groups are defined in `Core/SettingWorkflows.cs` and shared with the guide compiler.
+
+The 54 shared control definitions are reused across 21 pages. Additional editors use specialized providers. An actionable destination may still offer a Windows handoff for options it cannot edit. Never treat those links as evidence that a system change succeeded. See [native coverage](docs/platform/README.md) and [write boundaries](docs/architecture/controls.md).
+
+## Verified behavior
+
+- Run `build.bat /s --test` for the local assertions. The reviewed revision passed 1,375 assertions. The read-only device pass reached 1,437. The verification host completed 657 recorded actions and assertions across 672 observations in 15 processes. The wrapped-text geometry check reported no alerts. The driver reported a mode but did not identify a physical target, so the compatibility check correctly stayed unavailable.
+- [Desktop evidence](evidence/provenance.json) records the assembly, screen sizes, timestamps and original hashes. The verification host uses the built WPF assembly and UI Automation peers. Renders at 96, 120, 144 and 192 DPI do not establish physical DPI switching. Physical desktop measurement was 144 DPI.
+- The [first distribution trial](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/tag/v0.1.0-build.1.1) confirmed eight downloaded file hashes, a byte-identical application inside the full installer package, and isolated launches of the portable desktop, offline Guide and Builder. [Build 12](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/tag/v0.1.0-build.12.1) also passed the eight-file download check, the portable launch, and inspection of 296 PDF pages and 259 internal destinations.
+- Both guide hosts previously passed a complete 257-route run, independent keyboard and progress checks and byte comparisons of all fourteen public files at revision `7274115`. Repeat against the latest guide deployment before relying on later artwork.
+- The [development record](https://github.com/Ding-Ding-Projects/MaterialSettings/discussions/1) and [verification issue](https://github.com/Ding-Ding-Projects/MaterialSettings/issues/2) track results.
+
+## Release procedure
+
+A branch push or manual workflow produces a unique normal release. Only the latest main revision is eligible to become the default download. The package job builds the offline companions and PDF with `build.bat /s --pdf --companions` and the self-contained desktop and Squirrel files with `build-installer.bat /s --package-only`. Publication checks source identities, hashes and uploaded metadata. A maintainer can also publish a new unused project version from a clean, synchronized main checkout with `build-installer.bat`. The scripts never request publication from the bundled snapshot.
+
+## Next work
+
+1. Verify a supported, explicitly approved device change and its restoration before reporting hardware mutation proof. Display compatibility uses only the test flag. A missing monitor identity must stay unavailable.
+2. Continue the capability review. Grouped counts describe the best available path and do not certify complete feature parity.
+3. Exercise the full installed lifecycle. No installation, login, elevation or power operation was part of the read-only desktop checks.
+4. The wiki host has not initialized the separate Git repository. Preserve all prepared pages and publish when available. The two public guides, offline companion and phone edition include them already.

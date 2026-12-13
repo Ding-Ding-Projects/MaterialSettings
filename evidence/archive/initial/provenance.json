@@ -1,0 +1,93 @@
+{
+  "source": "f4907bd42a2ff3f31da7a32887de2d79685fe460",
+  "executableSha256": "9258329ffa07cceafce0763e4943dbcb9d274600d7477cbb72c6a27b5e7d2a46",
+  "loadedAssemblySha256": "f412228642a49d242c05a0c66d08ad4ff15cb40cbbc7d3f235b911831f4de1d7",
+  "route": "Lowlevel hidden desktop, WPF automation host with the release assembly and isolated read-only profile",
+  "review": "Inspected the original pixels and metadata. Personal, network, machine and account identifiers are excluded.",
+  "images": [
+    {
+      "image": "screens/home.png",
+      "screen": "home",
+      "language": "English",
+      "theme": "Light",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:20:02 EST",
+      "sha256": "eb5e0315c33eae97728524420aaee25b8790824d2ca0509655d5db6746540324",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/welcome.png",
+      "screen": "welcome",
+      "language": "English",
+      "theme": "Dark",
+      "width": 1260,
+      "height": 864,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:19:38 EST",
+      "sha256": "046fa9eb04addbdb9c2871738a7a9d3f776c5d28c76541bd1ff840ecab931f08",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/system.png",
+      "screen": "system",
+      "language": "English",
+      "theme": "Light",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:20:02 EST",
+      "sha256": "4d3c1b18ae7f13325e57853fcc9475df42a426e9a32764484ad9788feb681eea",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/personalization.png",
+      "screen": "personalization",
+      "language": "English and Hong Kong Cantonese",
+      "theme": "Dark",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:20:30 EST",
+      "sha256": "090d0772909a942088d8f8e1a279eac8eacf897034c086c4be3d946a331acdc8",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/help.png",
+      "screen": "guide",
+      "language": "Hong Kong Cantonese",
+      "theme": "Light",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:21:08 EST",
+      "sha256": "ce0fdc411354328f13c60f7baf0d74b0378608edd00a23480c081e4b3b94458c",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/narrow-home.png",
+      "screen": "narrow-home",
+      "language": "English and Hong Kong Cantonese",
+      "theme": "Dark",
+      "width": 360,
+      "height": 740,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:20:45 EST",
+      "sha256": "a111c98f4c021bad15515d94c1d5dd12d8ec800eb09986f153be923a7a0adca1",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/narrow-drawer.png",
+      "screen": "narrow-drawer",
+      "language": "English and Hong Kong Cantonese",
+      "theme": "Dark",
+      "width": 360,
+      "height": 740,
+      "displayDpi": 144,
+      "captured": "2026-12-13 04:20:45 EST",
+      "sha256": "2d0e328c674a6a00a40beee0802f0803d0eff519f86f8fcd37ab0ddd7c603525",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    }
+  ]
+}

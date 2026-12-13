@@ -1,7 +1,7 @@
 {
-  "source": "f4907bd42a2ff3f31da7a32887de2d79685fe460",
-  "executableSha256": "9258329ffa07cceafce0763e4943dbcb9d274600d7477cbb72c6a27b5e7d2a46",
-  "loadedAssemblySha256": "f412228642a49d242c05a0c66d08ad4ff15cb40cbbc7d3f235b911831f4de1d7",
+  "source": "c0b9d388a93a801ad23faa62fabfa390bbd831ba",
+  "executableSha256": "8d4f67f433e01f712c8fd9c2529775242a815f5c2f1985894d1280c07f3f259d",
+  "loadedAssemblySha256": "e38b0c038e8f51e6a865ff54b2b45f1bca7c41da3df201061ee3e1a06d3afefe",
   "route": "Lowlevel hidden desktop, WPF automation host with the release assembly and isolated read-only profile",
   "review": "Inspected the original pixels and metadata. Personal, network, machine and account identifiers are excluded.",
   "images": [
@@ -13,8 +13,8 @@
       "width": 1280,
       "height": 900,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:20:02 EST",
-      "sha256": "eb5e0315c33eae97728524420aaee25b8790824d2ca0509655d5db6746540324",
+      "captured": "2026-12-13 05:11:01 EST",
+      "sha256": "3189fd6467926a83cf36934d3dae7cafffa6e969c9a108b2afd2a96d0daa7fa6",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     },
     {
@@ -25,8 +25,8 @@
       "width": 1260,
       "height": 864,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:19:38 EST",
-      "sha256": "046fa9eb04addbdb9c2871738a7a9d3f776c5d28c76541bd1ff840ecab931f08",
+      "captured": "2026-12-13 05:10:37 EST",
+      "sha256": "2236718b0f087bf234e0d70dfb9cb434ba68a75f3f88113d3965f529a02a62a9",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     },
     {
@@ -37,8 +37,8 @@
       "width": 1280,
       "height": 900,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:20:02 EST",
-      "sha256": "4d3c1b18ae7f13325e57853fcc9475df42a426e9a32764484ad9788feb681eea",
+      "captured": "2026-12-13 05:11:02 EST",
+      "sha256": "941d9237dd58895886e52ab82d51caae0bd3f3b0fad42fd9f70c9e6416a4a16f",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     },
     {
@@ -49,8 +49,44 @@
       "width": 1280,
       "height": 900,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:20:30 EST",
-      "sha256": "090d0772909a942088d8f8e1a279eac8eacf897034c086c4be3d946a331acdc8",
+      "captured": "2026-12-13 05:11:37 EST",
+      "sha256": "019f57f5dbf8574dea867845f62b2d34a298c6a205605dfdcba467be5e1a7723",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/nightlight.png",
+      "screen": "nightlight",
+      "language": "English and Hong Kong Cantonese",
+      "theme": "Dark",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 05:11:54 EST",
+      "sha256": "ffd862b7a6cb287a6003643b7c4265d46dabd2e1d0daab4512e84f660df25611",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/filters.png",
+      "screen": "easeofaccess-colorfilter",
+      "language": "English",
+      "theme": "Light",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 05:11:19 EST",
+      "sha256": "f185abff69988ec9314fc28c9b7654ab340b6c81efe173a5494fc551606f80c3",
+      "method": "WPF RenderTargetBitmap at 96 DPI"
+    },
+    {
+      "image": "screens/workflows.png",
+      "screen": "all-editable",
+      "language": "English and Hong Kong Cantonese",
+      "theme": "Dark",
+      "width": 1280,
+      "height": 900,
+      "displayDpi": 144,
+      "captured": "2026-12-13 05:11:51 EST",
+      "sha256": "1088b9c5f4e23b606a00683d68325c410127bc2e485a14c762364b98b30915e9",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     },
     {
@@ -61,8 +97,8 @@
       "width": 1280,
       "height": 900,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:21:08 EST",
-      "sha256": "ce0fdc411354328f13c60f7baf0d74b0378608edd00a23480c081e4b3b94458c",
+      "captured": "2026-12-13 05:12:24 EST",
+      "sha256": "d0016202394131071d78973d2b0859a2cc4020d991e3d8dc540610a01100c3ad",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     },
     {
@@ -73,7 +109,7 @@
       "width": 360,
       "height": 740,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:20:45 EST",
+      "captured": "2026-12-13 05:12:00 EST",
       "sha256": "a111c98f4c021bad15515d94c1d5dd12d8ec800eb09986f153be923a7a0adca1",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     },
@@ -85,7 +121,7 @@
       "width": 360,
       "height": 740,
       "displayDpi": 144,
-      "captured": "2026-12-13 04:20:45 EST",
+      "captured": "2026-12-13 05:12:00 EST",
       "sha256": "2d0e328c674a6a00a40beee0802f0803d0eff519f86f8fcd37ab0ddd7c603525",
       "method": "WPF RenderTargetBitmap at 96 DPI"
     }

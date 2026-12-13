@@ -3,31 +3,49 @@
     "Id": "home",
     "Title": "Home and pinned settings",
     "Alt": "The Home view shows device details hidden, quick controls, theme choices and pinned settings.",
-    "Sha256": "eb5e0315c33eae97728524420aaee25b8790824d2ca0509655d5db6746540324"
+    "Sha256": "3189fd6467926a83cf36934d3dae7cafffa6e969c9a108b2afd2a96d0daa7fa6"
   },
   {
     "Id": "welcome",
     "Title": "Choose a language",
     "Alt": "The first step of setup offers English, Cantonese and a bilingual option.",
-    "Sha256": "046fa9eb04addbdb9c2871738a7a9d3f776c5d28c76541bd1ff840ecab931f08"
+    "Sha256": "2236718b0f087bf234e0d70dfb9cb434ba68a75f3f88113d3965f529a02a62a9"
   },
   {
     "Id": "system",
     "Title": "System settings",
     "Alt": "System category with Display, Sound, Notifications, Power and battery, Storage and Multitasking.",
-    "Sha256": "4d3c1b18ae7f13325e57853fcc9475df42a426e9a32764484ad9788feb681eea"
+    "Sha256": "941d9237dd58895886e52ab82d51caae0bd3f3b0fad42fd9f70c9e6416a4a16f"
   },
   {
     "Id": "personalization",
     "Title": "Personalization in dark mode",
     "Alt": "Bilingual theme selector with choices for backgrounds, colors and themes.",
-    "Sha256": "090d0772909a942088d8f8e1a279eac8eacf897034c086c4be3d946a331acdc8"
+    "Sha256": "019f57f5dbf8574dea867845f62b2d34a298c6a205605dfdcba467be5e1a7723"
+  },
+  {
+    "Id": "nightlight",
+    "Title": "Compare warm tones",
+    "Alt": "The example slider changes a landscape and six color samples. The actual display stays unchanged.",
+    "Sha256": "ffd862b7a6cb287a6003643b7c4265d46dabd2e1d0daab4512e84f660df25611"
+  },
+  {
+    "Id": "filters",
+    "Title": "Test a color filter",
+    "Alt": "Grayscale inversion preview with a strength control and two versions of the same landscape.",
+    "Sha256": "f185abff69988ec9314fc28c9b7654ab340b6c81efe173a5494fc551606f80c3"
+  },
+  {
+    "Id": "workflows",
+    "Title": "Find a direct editor",
+    "Alt": "The bilingual All settings page is filtered to the 33 destinations with direct editors.",
+    "Sha256": "1088b9c5f4e23b606a00683d68325c410127bc2e485a14c762364b98b30915e9"
   },
   {
     "Id": "help",
     "Title": "Keyboard help in Cantonese",
     "Alt": "A Cantonese help page with keyboard shortcuts and links to common tasks.",
-    "Sha256": "ce0fdc411354328f13c60f7baf0d74b0378608edd00a23480c081e4b3b94458c"
+    "Sha256": "d0016202394131071d78973d2b0859a2cc4020d991e3d8dc540610a01100c3ad"
   },
   {
     "Id": "narrow-home",
