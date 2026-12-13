@@ -30,6 +30,7 @@ internal static class Slideshow
         var next = ActionButton(ui.T("Next picture", "下一張"));
         var previous = ActionButton(ui.T("Previous picture", "上一張"));
         string? selected = null;
+        DesktopWallpaper.DesktopState? desktop = null;
         DesktopWallpaper.Album? album = null;
         uint[] choices = [];
         void Refresh()
@@ -37,10 +38,12 @@ internal static class Slideshow
             selected = null;
             feedback.Text = folderName.Text = "";
             monitors.Items.Clear();
+            desktop = null;
             album = null;
             try
             {
-                album = DesktopWallpaper.ReadAlbum();
+                desktop = DesktopWallpaper.Read();
+                album = desktop.Album;
                 current.Text = (album.Status & 4) != 0
                     ? ui.T("Disabled in this remote session.", "遙距工作階段已停用投影片。")
                     : album.Running ? ui.T("Slideshow enabled", "投影片已啟用") : ui.T("Slideshow off", "投影片已關閉");
@@ -55,12 +58,20 @@ internal static class Slideshow
                     : $"{tick / 1000d:0.###} s").ToArray();
                 interval.SelectedIndex = Math.Max(0, Array.IndexOf(choices, album.Interval));
                 shuffle.IsChecked = album.Shuffle;
-                if (album.Running)
+                if (!desktop.CanEdit)
+                    feedback.Text = ui.T("The album or displays could not be identified. Use Windows Settings.",
+                        "未能識別相簿或者顯示器，請用 Windows 設定。");
+                else if (album.Running)
                 {
-                    monitors.Items.Add(ui.T("Windows default", "Windows 預設"));
-                    uint count = Math.Min(DesktopWallpaper.MonitorCount(), 64u);
-                    for (int i = 1; i <= count; ++i)
-                        monitors.Items.Add(ui.T($"Output {i}", $"輸出 {i}"));
+                    int number = 0;
+                    foreach (var output in desktop.Outputs)
+                    {
+                        number++;
+                        monitors.Items.Add(new ComboBoxItem
+                        {
+                            Content = ui.T($"Output {number}", $"輸出 {number}"), Tag = output.Id
+                        });
+                    }
                     monitors.SelectedIndex = 0;
                 }
             }
@@ -70,17 +81,17 @@ internal static class Slideshow
                 current.Text = ui.T("Windows did not return slideshow settings. Reload to retry.",
                     "未能讀取投影片設定，請重新讀取。");
             }
-            bool available = album != null && (album.Status & 4) == 0;
+            bool available = album != null && desktop?.CanEdit == true;
             browse.IsEnabled = interval.IsEnabled = shuffle.IsEnabled = available;
             apply.IsEnabled = available && album!.Running;
-            monitors.IsEnabled = previous.IsEnabled = next.IsEnabled = album?.Running == true;
+            monitors.IsEnabled = previous.IsEnabled = next.IsEnabled = available && album?.Running == true;
         }
 
         void Choose(string path)
         {
             try
             {
-                if (album == null || (album.Status & 4) != 0) return;
+                if (desktop?.CanEdit != true) return;
                 if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\") ||
                     new DriveInfo(Path.GetPathRoot(path)!).DriveType != DriveType.Fixed ||
                     !Directory.EnumerateFiles(path).Take(2000).Any(file =>
@@ -118,19 +129,16 @@ internal static class Slideshow
         };
         apply.Click += (_, _) =>
         {
-            if (SystemParameters.HighContrast || album == null || interval.SelectedIndex < 0) return;
+            if (SystemParameters.HighContrast || desktop is not { CanEdit: true } || album == null ||
+                interval.SelectedIndex < 0) return;
             var requested = selected;
             var tick = choices[interval.SelectedIndex];
             var random = shuffle.IsChecked == true;
             bool accepted = false;
             try
             {
-                if (DesktopWallpaper.ReadAlbum() == album &&
-                    (requested == null ? album.Running : Directory.Exists(requested)))
-                {
-                    DesktopWallpaper.ApplyAlbum(requested, tick, random);
-                    accepted = true;
-                }
+                if (requested == null ? album.Running : Directory.Exists(requested))
+                    accepted = DesktopWallpaper.ApplyAlbum(desktop, requested, tick, random);
             }
             catch (Exception) { /* Refresh after a partial update. */ }
             Refresh();
@@ -138,14 +146,20 @@ internal static class Slideshow
                 album.Shuffle == random && (requested == null ||
                     string.Equals(album.Folder, requested, StringComparison.OrdinalIgnoreCase));
             ui.Report(confirmed ? ui.T("Slideshow confirmed.", "已確認投影片設定。")
-                : ui.T("Could not confirm all changes. Review the album and timing.", "未能確認所有變更，請檢查相簿同時間。"));
+                : ui.T("The desktop changed or could not be confirmed. Check the album and timing before retrying.", "桌面已變更或者未能確認，請檢查相簿同時間再試。"));
         };
         void Advance(bool forward)
         {
-            if (SystemParameters.HighContrast || monitors.SelectedIndex < 0) return;
+            if (SystemParameters.HighContrast || desktop == null ||
+                monitors.SelectedItem is not ComboBoxItem { Tag: string id }) return;
             try
             {
-                DesktopWallpaper.Advance(monitors.SelectedIndex == 0 ? null : (uint)(monitors.SelectedIndex - 1), forward);
+                if (!DesktopWallpaper.Advance(desktop, id, forward))
+                {
+                    ui.Report(ui.T("The album or display changed. Reload and choose the output again.",
+                        "相簿或者顯示器已變更，請重新讀取再揀輸出。"));
+                    return;
+                }
                 ui.Report(ui.T("Picture change requested.", "已要求更換圖片。"));
             }
             catch (Exception) { ui.Report(ui.T("Could not change the picture. Reload to retry.", "未能更換圖片，請重新讀取。")); }

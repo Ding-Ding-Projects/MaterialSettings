@@ -37,7 +37,7 @@ internal static class BackgroundPanel
         fit.ItemsSource = new[] { ui.T("Center", "置中"), ui.T("Tile", "並排"), ui.T("Stretch", "伸展"),
             ui.T("Fit", "調整至適合大小"), ui.T("Fill", "填滿"), ui.T("Span", "跨螢幕") };
         string? candidate = null;
-        int previous = -1;
+        DesktopWallpaper.DesktopState? previous = null;
         (long Size, DateTime Modified) version = default;
 
         void Update()
@@ -46,7 +46,7 @@ internal static class BackgroundPanel
             {
                 2 => Stretch.Fill, 4 => Stretch.UniformToFill, _ => Stretch.Uniform
             };
-            apply.IsEnabled = candidate != null && previous >= 0 && fit.SelectedIndex >= 0;
+            apply.IsEnabled = candidate != null && previous?.CanEdit == true && fit.SelectedIndex >= 0;
         }
 
         void Choose(string path, bool current)
@@ -83,24 +83,28 @@ internal static class BackgroundPanel
         void Reload()
         {
             candidate = null;
-            previous = -1;
+            previous = null;
             preview.Source = null;
             state.Text = feedback.Text = "";
             fit.SelectedIndex = -1;
             try
             {
                 var info = DesktopWallpaper.Read();
-                previous = info.Fit;
-                fit.SelectedIndex = previous;
-                if (string.IsNullOrEmpty(info.Path))
+                previous = info;
+                if (!info.CanEdit)
+                    state.Text = ui.T("The desktop or album could not be identified. Use Windows Settings.",
+                        "未能識別桌面或者相簿，請用 Windows 設定。");
+                else if (string.IsNullOrEmpty(info.SharedPicture))
                     state.Text = ui.T("No single picture is available for all displays.", "所有顯示器未有共用同一張圖片。");
-                else Choose(info.Path, true);
+                else Choose(info.SharedPicture, true);
+                if (info.CanEdit) fit.SelectedIndex = info.Fit;
             }
             catch (Exception)
             {
                 state.Text = ui.T("Windows did not provide desktop settings. Reload to retry.",
                     "Windows 未能提供桌面設定，請重新讀取。");
             }
+            browse.IsEnabled = frame.AllowDrop = fit.IsEnabled = previous?.CanEdit == true;
             Update();
         }
 
@@ -135,7 +139,7 @@ internal static class BackgroundPanel
         fit.SelectionChanged += (_, _) => Update();
         apply.Click += (_, _) =>
         {
-            if (SystemParameters.HighContrast || candidate == null || previous < 0) return;
+            if (SystemParameters.HighContrast || candidate == null || previous is not { CanEdit: true }) return;
             string requested = candidate;
             int placement = fit.SelectedIndex;
             bool confirmed = false;
@@ -147,15 +151,12 @@ internal static class BackgroundPanel
                     feedback.Text = ui.T("The file changed. Choose it again.", "檔案已更改，請再揀一次。");
                     return;
                 }
-                DesktopWallpaper.Apply(requested, placement, previous);
-                var result = DesktopWallpaper.Read();
-                confirmed = result.Fit == placement &&
-                    string.Equals(requested, result.Path, StringComparison.OrdinalIgnoreCase);
+                confirmed = DesktopWallpaper.Apply(requested, placement, previous);
             }
             catch (Exception) { /* Reload the actual state even after a partial change. */ }
             Reload();
             ui.Report(confirmed ? ui.T("Desktop picture confirmed.", "已確認桌面圖片。")
-                : ui.T("Could not confirm both settings. Check the picture and placement.", "未能確認兩項設定，請檢查圖片同擺位。"));
+                : ui.T("The desktop changed or could not be confirmed. Review all displays and choose again.", "桌面已變更或者未能確認，請檢查所有顯示器再揀一次。"));
         };
         Reload();
         return ui.Section(title,

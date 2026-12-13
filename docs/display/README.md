@@ -30,9 +30,17 @@ Select a desktop on **Scale and layout**. Compare sample sizes and the approxima
 
 ## Run a desktop slideshow
 
-Choose **Desktop slideshow** and browse for a local album, or drop a folder on the browse button. The first 2,000 top-level files must include a JPEG, PNG or BMP. Review the folder, time and shuffle option before applying. An album replaces existing desktop backgrounds on every display. Applying only timing and shuffle keeps an existing album. Check the refreshed values after applying. Some shell collections do not expose one folder, so the selection may remain unconfirmed even when timing changed.
+Choose **Desktop slideshow** and browse for a local album, or drop a folder on the browse button. The first 2,000 top-level files must include a JPEG, PNG or BMP. Review the folder, time and shuffle option before applying. An album replaces existing desktop backgrounds on every display. Applying only timing and shuffle keeps an existing album. Check the refreshed values after applying. An active slideshow must provide one readable local directory. Multi-item and virtual albums cannot be compared safely. Use Windows Settings to edit them or replace their background.
 
 Choose an output and select **Next picture** or **Previous picture** to ask Windows to advance a running slideshow. The wallpaper service numbers outputs separately from the desktop map. Reload after changing connections. To end a slideshow, apply a single picture under **Background**. High contrast disables desktop picture, slideshow and backing color changes here.
+
+## When the desktop changes during an edit
+
+The picture and slideshow panels remember connected displays, each picture path, placement, desktop color, mode and any active album with its options. Before applying a draft they compare a new reading with that snapshot. A replacement monitor, changed picture, different album or new placement can invalidate a draft. Reload and choose again. A slideshow can also rotate while a picture draft is open.
+
+Playback uses the selected display’s identity even if Windows changes the output order. If the display disappears or the album changes, reload before advancing. A normal picture rotation within that same album is allowed during playback.
+
+Windows provides separate calls to read and change pictures, placement, album and timing. There is no atomic transaction. A concurrent edit can still arrive between a check and a write. The panel checks the result of each step before continuing and verifies the requested picture on every connected output. If a later step cannot be confirmed, an earlier step may already have taken effect. Review Windows Settings before retrying. The panel avoids a blind rollback that might overwrite a newer choice. Snapshots stay in memory and compare paths, not the contents of every file.
 
 ## Try fonts, pictures and colors
 
