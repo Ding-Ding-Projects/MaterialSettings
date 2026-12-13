@@ -117,8 +117,19 @@ public partial class MainWindow
         {
             Add(Group(settings.Select(c=>SettingRow(c))));
         }
+        var devices = Devices.DevicePanels.Create(page.Id, T, Notify, _narrow, Private, _start.ReadOnly);
+        if (devices != null) Add(devices);
         var children = DirectoryIndex.Children(page.Id).ToArray();
         ListDestinations(children,T("Options","選項"));
+        if (Catalog.SettingGuides.All.TryGetValue(page.Id, out var guide))
+        {
+            var task = Text(T(guide.Task,guide.TaskCantonese),16,"Ink",true);
+            var steps = Text(T(guide.Steps,guide.StepsCantonese),14,"Ink").Space(0,8);
+            var note = Text(T(guide.Caveat,guide.CaveatCantonese),13,"Secondary").Space(0,8);
+            var explanation = Stack(Text(T("In Windows Settings","喺 Windows 設定入面"),13,"Accent",true).Space(0,0,0,7),task,steps,note);
+            var guided = Columns(Icon("\uE897",20).Space(0,1,14,0),explanation,false);
+            Add(Card(guided,18));
+        }
         Add(WindowsButton(page));
         var related = DirectoryIndex.Children(page.Parent!).Where(x=>x.Id!=page.Id).Take(4).ToArray();
         if (related.Length > 0)

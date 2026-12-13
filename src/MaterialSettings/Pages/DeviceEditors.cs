@@ -10,6 +10,11 @@ public partial class MainWindow
         var title = T(setting.Title,setting.Cantonese);
         var note = Sub(T(setting.Help,setting.HelpCantonese));
         if (shortForm) note.Visibility = Visibility.Collapsed;
+        if (_prefs.Privacy && shortForm)
+        {
+            var page = DirectoryIndex.Resolve(setting.Page);
+            return ActionRow(page.Glyph,title,T("Open the full settings page","開啟完整設定頁面"),()=>Navigate(page.Id));
+        }
         var result = Sub(T("Reading…","讀取緊…"));
         AutomationProperties.SetLiveSetting(result, AutomationLiveSetting.Polite);
         var words = Stack(Text(title,15,"Ink",true),note,result);
@@ -132,6 +137,8 @@ public partial class MainWindow
     {
         string label = kind == "Bluetooth" ? T("Bluetooth","藍牙") : "Wi-Fi";
         string id = kind == "Bluetooth" ? "bluetooth" : "network-wifi";
+        if (_prefs.Privacy && _page == "home")
+            return ActionRow(kind == "WiFi" ? "\uE701" : "\uE702",label,T("Manage connections","管理連線"),()=>Navigate(id));
         var summary = Sub(T("Reading…","讀取緊…"));
         var sw = Switch(label,false).Named(label,"Radio." + kind);
         sw.IsEnabled = false;

@@ -46,8 +46,12 @@ internal static class Program
         bool Covered(IEnumerable<string> ids) => !required.Except(ids).Any();
         Check(Covered(DirectoryIndex.Routes.Keys),"required destinations");
         Check(!Covered(DirectoryIndex.Routes.Keys.Where(id=>id!="sound")),"removing a required page is detected");
+        Check(SettingGuides.All.Count==SettingsCatalog.Pages.Count,"one walkthrough for each setting");
         foreach(var page in SettingsCatalog.Pages)
         {
+            Check(SettingGuides.All.TryGetValue(page.Id,out var guide) &&
+                new[]{guide.Task,guide.TaskCantonese,guide.Steps,guide.StepsCantonese,guide.Caveat,guide.CaveatCantonese}
+                  .All(v=>!string.IsNullOrWhiteSpace(v)),"guide fields "+page.Id);
             var resolved=DirectoryIndex.Resolve(page.Id);
             Check(resolved.Id==page.Id && !resolved.Section,"resolvable "+page.Id);
             Check(!string.IsNullOrWhiteSpace(page.Cantonese)&&!string.IsNullOrWhiteSpace(page.SummaryCantonese),"localized "+page.Id);

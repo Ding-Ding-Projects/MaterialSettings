@@ -89,6 +89,7 @@ public static class FindSettings
             string context = string.Join("  ›  ", DirectoryIndex.Trail(page).Select(d => d.Name(text).Replace('\n', ' ')));
             var index = string.Join(" ", page.Title, page.Cantonese, page.Name(text), page.Id, page.Summary,
                 page.SummaryCantonese, page.Keywords, context);
+            if (SettingGuides.All.TryGetValue(page.Id, out var guidance)) index += " " + guidance.Task + " " + guidance.TaskCantonese;
             rows.Add(new(page, null, page.Name(text), context, index));
             foreach (var setting in DeviceControls.All.Where(x => x.Page == page.Id))
             {

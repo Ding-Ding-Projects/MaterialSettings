@@ -67,7 +67,7 @@ public partial class MainWindow
         var image = new Image { Source = (ImageSource)FindResource("DeviceArt"), Width = _narrow ? 85 : 135, Stretch = Stretch.Uniform };
         AutomationProperties.SetName(image, string.Empty);
         var identity = Stack(Text(Private ? T("This PC","呢部電腦") : Environment.MachineName,_narrow ? 18 : 22,"Ink",true),
-            Sub(DeviceFacts.Edition));
+            Sub(Private ? T("Device details hidden","裝置資料已隱藏") : DeviceFacts.Edition));
         var details = Button(T("View device details","睇裝置資料"),()=>Navigate("about"),"Ghost","DeviceDetails");
         details.Padding = new Thickness(0,4,0,4); details.HorizontalAlignment = HorizontalAlignment.Left;
         details.MinHeight = 30;
@@ -83,9 +83,9 @@ public partial class MainWindow
             button.MaxWidth = 142;
             button.ToolTip = detail; return button;
         }
-        var (connection,link) = DeviceFacts.Network(T);
+        var (connection,link) = Private ? (T("Network","網絡"),T("View status","檢視狀態")) : DeviceFacts.Network(T);
         status.Children.Add(Status("network-status", "\uE701", connection,link));
-        var energy = DeviceFacts.Battery(T);
+        var energy = Private ? null : DeviceFacts.Battery(T);
         if (energy != null) status.Children.Add(Status("powersleep","\uE83F",energy.Value.Level,energy.Value.State));
         else status.Children.Add(Status("windowsupdate","\uE895",T("Updates","更新"),T("Review options","檢視選項")));
         FrameworkElement hero = _narrow || _prefs.Language == Core.Language.Bilingual ? Stack(left,status.Space(0,8)) : Columns(left,status.Space(14));
@@ -133,7 +133,7 @@ public partial class MainWindow
 
     private Border StoragePreview()
     {
-        var data = DeviceFacts.SystemDrive();
+        var data = Private ? null : DeviceFacts.SystemDrive();
         var title = Text(T("Storage","儲存空間"),15,"Ink",true);
         var heading = Columns(title, Icon("\uE76C",13,"Secondary"));
         var stack = Stack(heading);
@@ -144,7 +144,7 @@ public partial class MainWindow
             stack.Children.Add(Sub(T($"{DeviceFacts.Size(d.Total-d.Used)} free of {DeviceFacts.Size(d.Total)}",
                 $"共 {DeviceFacts.Size(d.Total)}，可用 {DeviceFacts.Size(d.Total-d.Used)}")));
         }
-        else stack.Children.Add(Sub(T("Review disk space","檢視磁碟空間")));
+        else stack.Children.Add(Sub(T("Check available space and review storage recommendations.","檢查可用空間同儲存建議。")));
         var open = Button(T("Storage","儲存空間"),()=>Navigate("storagesense"),"Ghost","StoragePreview");
         open.Content = stack; open.Padding = new Thickness(19,18,19,18);
         open.HorizontalContentAlignment = HorizontalAlignment.Stretch;
