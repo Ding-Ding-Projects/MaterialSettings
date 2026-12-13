@@ -4,15 +4,15 @@ namespace MaterialSettings.Display;
 
 internal static partial class DesktopWallpaper
 {
-    // IDesktopWallpaper, in Windows SDK vtable order through GetPosition.
+    // IDesktopWallpaper, in Windows SDK vtable order through GetStatus.
     [ComImport, Guid("B92B56A9-8B55-4E14-9A89-0199BBB6F93B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IWallpaper
     {
         void SetWallpaper(IntPtr monitor, [MarshalAs(UnmanagedType.LPWStr)] string path);
-        [PreserveSig] int GetWallpaper(IntPtr monitor, [MarshalAs(UnmanagedType.LPWStr)] out string path);
+        [PreserveSig] int GetWallpaper([MarshalAs(UnmanagedType.LPWStr)] string monitor, [MarshalAs(UnmanagedType.LPWStr)] out string path);
         void GetMonitorDevicePathAt(uint index, [MarshalAs(UnmanagedType.LPWStr)] out string id);
         void GetMonitorDevicePathCount(out uint count);
-        void GetMonitorRECT([MarshalAs(UnmanagedType.LPWStr)] string id, out Rect rect);
+        [PreserveSig] int GetMonitorRECT([MarshalAs(UnmanagedType.LPWStr)] string id, out Rect rect);
         void SetBackgroundColor(uint color);
         void GetBackgroundColor(out uint color);
         void SetPosition(int position);
@@ -36,14 +36,6 @@ internal static partial class DesktopWallpaper
         finally { Marshal.ReleaseComObject(wallpaper); }
     }
 
-    public static (string? Path, int Fit) Read() => Use(api =>
-    {
-        api.GetPosition(out int fit);
-        int result = api.GetWallpaper(IntPtr.Zero, out string path);
-        Marshal.ThrowExceptionForHR(result);
-        return (result == 0 ? path : null, fit);
-    });
-
     public static uint ReadColor() => Use(api =>
     {
         api.GetBackgroundColor(out uint color);
@@ -56,18 +48,18 @@ internal static partial class DesktopWallpaper
         return true;
     });
 
-    public static void Apply(string path, int position, int previous) => Use(api =>
+    internal static bool Apply(string path, int position, DesktopState previous) => Use(api =>
     {
-        if (position is < 0 or > 5) throw new ArgumentOutOfRangeException(nameof(position));
-        api.GetPosition(out int actual);
-        if (actual != previous) throw new InvalidOperationException();
-        if (position != previous) api.SetPosition(position);
-        try { api.SetWallpaper(IntPtr.Zero, path); }
-        catch
-        {
-            if (position != previous) api.SetPosition(previous);
-            throw;
-        }
-        return true;
+        if (position is < 0 or > 5 || string.IsNullOrWhiteSpace(path)) return false;
+        if (!previous.MatchesDraft(ReadState(api))) return false;
+        api.SetWallpaper(IntPtr.Zero, path);
+        var actual = ReadState(api);
+        if (!previous.ConfirmsPicture(actual, path, previous.Fit)) return false;
+        if (position == previous.Fit) return true;
+
+        // Do not overwrite a concurrent edit with a blind rollback.
+        if (!actual.MatchesDraft(ReadState(api))) return false;
+        api.SetPosition(position);
+        return previous.ConfirmsPicture(ReadState(api), path, position);
     });
 }

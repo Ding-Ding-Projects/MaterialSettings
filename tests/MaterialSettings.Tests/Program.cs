@@ -17,6 +17,7 @@ internal static class Program
         try
         {
             CheckCatalog();
+            CheckWallpaper();
             CheckSearch();
             CheckPreferences();
             CheckWords();
@@ -87,6 +88,24 @@ internal static class Program
         try { FindSettings.Search(index,"[",new(true)); } catch(RegexParseException) { rejected=true; }
         Check(rejected,"invalid regex rejected");
         Check(FindSettings.Search(index,"[",new()).Count==0,"literal bracket in plain search");
+    }
+
+    private static void CheckWallpaper()
+    {
+        var album = new Display.DesktopWallpaper.Album(1,0,false,null);
+        var a = new Display.DesktopWallpaper.Output("screen-a","a.png");
+        var b = new Display.DesktopWallpaper.Output("screen-b","b.png");
+        var state = new Display.DesktopWallpaper.DesktopState(3,0,album,[a,b]);
+        Check(state.MatchesDraft(state with { Outputs=[b,a] }), "display order is not identity");
+        Check(!state.MatchesDraft(state with { Outputs=[a,b with {Picture="other.png"}] }),"same-fit external change");
+        Check(!state.MatchesDraft(state with { Outputs=[a] }),"unplugged output");
+        Check(state.ConfirmsPicture(state with { Outputs=[a,b with {Picture="a.png"}] },"a.png",3),"all intended monitors match");
+        Check(!state.ConfirmsPicture(state,"a.png",3),"different monitor picture detected");
+        var active = state with { Album = new(3,60000,true,"album") };
+        Check(active.CanAdvance(active with { Outputs=[b,a] },"screen-a"),"reorder preserves selected slideshow output");
+        Check(!active.CanAdvance(active with { Outputs=[b] },"screen-a"),"removed monitor is not replaced");
+        var ambiguous = active with { Album = new(3,60000,true,null) };
+        Check(!ambiguous.MatchesDraft(ambiguous) && !ambiguous.CanAdvance(ambiguous,"screen-a"),"ambiguous album is read-only");
     }
 
     private static void CheckPreferences()

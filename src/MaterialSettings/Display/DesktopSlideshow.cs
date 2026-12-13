@@ -33,13 +33,17 @@ internal static partial class DesktopWallpaper
 
     internal sealed record Album(uint Status, uint Interval, bool Shuffle, string? Folder)
     {
-        public bool Running => (Status & 7) == 3;
+        public bool Running => Status == 3;
+        public bool IsSlideshow => (Status & 2) != 0;
+        public bool Identifiable => Status is 0 or 1 || (Running && !string.IsNullOrWhiteSpace(Folder));
+        public bool Matches(Album other) => Identifiable && other.Identifiable && this == other;
     }
 
-    internal static Album ReadAlbum() => Use(api =>
+    private static Album ReadAlbum(IWallpaper api)
     {
         api.GetStatus(out uint status);
-        api.GetSlideshowOptions(out uint flags, out uint tick);
+        uint flags = 0, tick = 0;
+        if ((status & 2) != 0) api.GetSlideshowOptions(out flags, out tick);
         string? folder = null;
         if ((status & 2) != 0)
         {
@@ -69,37 +73,41 @@ internal static partial class DesktopWallpaper
             catch (COMException) { /* A virtual collection may have no file system path. */ }
         }
         return new Album(status, tick, (flags & 1) != 0, folder);
-    });
+    }
 
-    internal static void ApplyAlbum(string? folder, uint interval, bool shuffle) => Use(api =>
+    internal static bool ApplyAlbum(DesktopState previous, string? folder, uint interval, bool shuffle) => Use(api =>
     {
+        if (interval == 0) return false;
         if (folder != null)
         {
             SHParseDisplayName(folder, IntPtr.Zero, out var item, 0, IntPtr.Zero);
             try
             {
                 SHCreateShellItemArrayFromIDLists(1, new[] { item }, out var items);
-                try { api.SetSlideshow(items); }
+                try
+                {
+                    if (!previous.MatchesDraft(ReadState(api))) return false;
+                    api.SetSlideshow(items);
+                }
                 finally { Marshal.ReleaseComObject(items); }
             }
             finally { Marshal.FreeCoTaskMem(item); }
         }
+
+        var target = ReadState(api);
+        var expected = folder ?? previous.Album.Folder;
+        if (!target.Album.Running || !previous.SameDisplays(target) || expected != target.Album.Folder ||
+            (folder == null && !previous.MatchesDraft(target))) return false;
         api.SetSlideshowOptions(shuffle ? 1u : 0u, interval);
-        return true;
+        var actual = ReadState(api);
+        return target.SameDisplays(actual) && actual.Album.Running && actual.Album.Folder == expected &&
+            actual.Album.Shuffle == shuffle && actual.Album.Interval == interval;
     });
 
-    internal static void Advance(uint? monitor, bool forward) => Use(api =>
+    internal static bool Advance(DesktopState previous, string id, bool forward) => Use(api =>
     {
-        string? id = null;
-        if (monitor.HasValue)
-            api.GetMonitorDevicePathAt(monitor.Value, out id);
+        if (!previous.CanAdvance(ReadState(api), id)) return false;
         api.AdvanceSlideshow(id, forward ? 0 : 1);
         return true;
-    });
-
-    internal static uint MonitorCount() => Use(api =>
-    {
-        api.GetMonitorDevicePathCount(out uint count);
-        return count;
     });
 }
