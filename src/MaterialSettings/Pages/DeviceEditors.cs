@@ -15,8 +15,9 @@ public partial class MainWindow
         var words = Stack(Text(title,15,"Ink",true),note,result);
         words.VerticalAlignment = VerticalAlignment.Center;
         var host = new ContentControl { HorizontalContentAlignment=HorizontalAlignment.Stretch, Focusable=false };
-        bool slider = setting.Choices == null && setting.Maximum < 100000 && setting.Maximum - setting.Minimum > 1;
-        bool timeout = setting.Maximum >= 100000;
+        bool timeout = setting.Id.StartsWith("sleep-timeout-",StringComparison.Ordinal) ||
+            setting.Id.StartsWith("display-timeout-",StringComparison.Ordinal);
+        bool slider = setting.Choices == null && !timeout && setting.Maximum - setting.Minimum > 1;
         var row = Pair(words,host, (_narrow && (timeout || slider || setting.Choices != null)) || shortForm && slider)
             .Space(18,shortForm ? 10 : 15,18,shortForm ? 10 : 15);
         int? last = null;

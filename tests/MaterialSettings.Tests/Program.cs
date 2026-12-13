@@ -1,0 +1,163 @@
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using MaterialSettings.Catalog;
+using MaterialSettings.Core;
+using MaterialSettings.Platform;
+
+namespace MaterialSettings.Tests;
+
+internal static class Program
+{
+    private static int _count;
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Contains("--ui")) return WindowChecks.Run(args);
+        try
+        {
+            CheckCatalog();
+            CheckSearch();
+            CheckPreferences();
+            CheckWords();
+            CheckTransactions().GetAwaiter().GetResult();
+            if(args.Contains("--read-device")) LiveReads().GetAwaiter().GetResult();
+            Console.WriteLine($"PASS {_count} assertions, {SettingsCatalog.Categories.Count} categories, {SettingsCatalog.Pages.Count} destinations, {DeviceControls.All.Count} control definitions.");
+            return 0;
+        }
+        catch(Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+
+    private static void Check(bool yes,string description)
+    {
+        if(!yes) throw new InvalidOperationException("FAILED: " + description);
+        _count++;
+    }
+
+    private static void CheckCatalog()
+    {
+        string[] expected=["system","devices","network","personalization","apps","accounts","time","gaming","accessibility","privacy","update"];
+        Check(SettingsCatalog.Categories.Select(c=>c.Id).SequenceEqual(expected),"standard section order");
+        string[] required=["about","display","sound","apps-volume","powersleep","nightlight","network-wifi","network-status",
+            "network-ethernet","network-vpn","bluetooth","printers","mousetouchpad","devices-touchpad","privacy-webcam",
+            "privacy-microphone","colors","themes","personalization-background","taskbar","fonts","yourinfo","signinoptions",
+            "family-group","appsfeatures","startupapps","defaultapps","gaming-gamemode","gaming-gamebar","typing","dateandtime",
+            "regionlanguage","easeofaccess-keyboard","easeofaccess-audio","easeofaccess-magnifier","windowsupdate","windowsupdate-history"];
+        bool Covered(IEnumerable<string> ids) => !required.Except(ids).Any();
+        Check(Covered(DirectoryIndex.Routes.Keys),"required destinations");
+        Check(!Covered(DirectoryIndex.Routes.Keys.Where(id=>id!="sound")),"removing a required page is detected");
+        foreach(var page in SettingsCatalog.Pages)
+        {
+            var resolved=DirectoryIndex.Resolve(page.Id);
+            Check(resolved.Id==page.Id && !resolved.Section,"resolvable "+page.Id);
+            Check(!string.IsNullOrWhiteSpace(page.Cantonese)&&!string.IsNullOrWhiteSpace(page.SummaryCantonese),"localized "+page.Id);
+            var parents=DirectoryIndex.Trail(resolved).ToArray();
+            Check(parents.Length is >0 and <12 && parents[0].Id==page.CategoryId && parents.All(n=>n.Category==page.CategoryId),
+                "acyclic hierarchy "+page.Id);
+            Check(DirectoryIndex.SafeLink(page.Id) is { Scheme:"ms-settings" } uri && uri.OriginalString=="ms-settings:"+(page.Route??page.Id),
+                "reviewed destination "+page.Id);
+        }
+        foreach(var bad in new[]{"", "https://example.org","ms-settings:display","display?x=1","display\n","windowsupdate-action","file:///C:","../about"})
+            Check(DirectoryIndex.SafeLink(bad)==null,"untrusted routes refused");
+        Check(DeviceControls.All.Select(x=>x.Id).Distinct().Count()==DeviceControls.All.Count,"unique native controls");
+        foreach(var c in DeviceControls.All)
+        {
+            Check(DirectoryIndex.Routes.ContainsKey(c.Page),"control page "+c.Page);
+            Check(c.Maximum>c.Minimum&&c.Step>0,"bounds "+c.Id);
+            Check(c.Choices==null||c.Choices.Length==c.Maximum+1&&c.ChoicesCantonese?.Length==c.Choices.Length,"choices "+c.Id);
+        }
+        var history=new PageHistory();
+        foreach(string id in new[]{"home","devices","bluetooth","bluetooth"})history.Visit(id);
+        Check(history.Back()=="devices" && history.Forward()=="bluetooth","back and forward, no duplicate visits");
+        history.Back();history.Visit("sound");Check(!history.CanForward&&history.Back()=="devices","new route discards only forward history");
+    }
+
+    private static void CheckSearch()
+    {
+        var index=FindSettings.Build(new LanguageService(new(),new PersonalWording(Path.GetTempPath())));
+        foreach(var (term,id) in new[]{("Display","display"),("音量","sound"),("Mouse pointer speed","mousetouchpad"),("Wi-Fi","network-wifi")})
+            Check(FindSettings.Search(index,term,new()).Any(r=>r.Page.Id==id),"plain search "+term);
+        Check(FindSettings.Search(index,"^sound$",new(true)).First().Page.Id=="sound","anchored regex");
+        Check(!FindSettings.Search(index,"^sound$",new(true,true)).Any(),"case-sensitive regex");
+        bool rejected=false;
+        try { FindSettings.Search(index,"[",new(true)); } catch(RegexParseException) { rejected=true; }
+        Check(rejected,"invalid regex rejected");
+        Check(FindSettings.Search(index,"[",new()).Count==0,"literal bracket in plain search");
+    }
+
+    private static void CheckPreferences()
+    {
+        string root=Directory.CreateTempSubdirectory("material-prefs-").FullName;
+        try
+        {
+            var store=new PreferenceStore(root);
+            var p=store.Load();
+            Check(!p.SetupComplete&&p.EnglishTone==5&&p.CantoneseTone==5&&p.Emojis,"fresh preferences");
+            p.Theme=Appearance.Dark;p.Language=Language.Bilingual;p.WizardStep=2;p.Accent="#233945";p.Pins.Add("invalid/path");
+            p.Remember("sound");p.Remember("display");p.Remember("sound");p.TextPercent=900;
+            Check(store.Save(p),"persist preferences");
+            var q=store.Load();
+            Check(q.Theme==Appearance.Dark&&q.Language==Language.Bilingual&&q.WizardStep==2&&q.Recent.SequenceEqual(["sound","display"]),"resume setup");
+            Check(q.TextPercent==150&&!q.Pins.Contains("invalid/path"),"preference bounds");
+            q.School=true;Check(store.Save(q)&&store.Load().Recent.Count==0,"school mode clears recent destinations");
+            File.WriteAllText(Path.Combine(root,"preferences.json"),"{");
+            Check(store.Load().Language==Language.Bilingual&&store.Warning=="backup","recover last valid preferences");
+        }
+        finally { Directory.Delete(root,true); }
+    }
+
+    private static void CheckWords()
+    {
+        string root=Directory.CreateTempSubdirectory("material-words-").FullName;
+        try
+        {
+            string src=Path.Combine(root,"source.json");
+            var words=new PersonalWording(root);
+            File.WriteAllText(src,"""{"schemaVersion":1,"entries":{"Open":"Show","open":"show","Open file":"Browse","file":"item","Show":"Reveal"}}""");
+            Check(words.Import(src)&&words.Apply("Open file now")=="Browse now","longest match");
+            Check(words.Apply("Open")=="Show"&&words.Apply("open")=="show"&&words.Apply("reopen")=="reopen","case and word boundaries");
+            var reload=new PersonalWording(root);
+            Check(reload.Restore()&&reload.Apply("Open")=="Show","wording persistence");
+            foreach(var invalid in new[]{"{}","{","""{"schemaVersion":2,"entries":{}}""",
+                """{"schemaVersion":1,"entries":{"a":"b","a":"c"}}""","""{"schemaVersion":1,"entries":{"__proto__":"v"}}""",
+                """{"schemaVersion":1,"entries":{"ok":3}}""","""{"schemaVersion":1,"entries":{},"extra":1}""",
+                new string('z',PersonalWording.MaxBytes+1)})
+            {
+                File.WriteAllText(src,invalid);
+                Check(!reload.Import(src)&&reload.Apply("Open")=="Show","reject invalid update without modifying active wording");
+            }
+            Check(reload.Clear()&&reload.Apply("Open")=="Open"&&!File.Exists(Path.Combine(root,"wording.json")),"clear and restore");
+        }
+        finally { Directory.Delete(root,true); }
+    }
+
+    private static async Task CheckTransactions()
+    {
+        int reads=0,writes=0,stored=40;
+        var c=new SystemSetting("test","sound","Level","音量","Test","測試",0,100,1,"%",()=>{reads++;return stored;},v=>{writes++;stored=v;});
+        var service=new SettingTransaction(false);
+        Check((await new SettingTransaction(true).ApplyAsync(c,40,80)).State==ChangeState.ReadOnly&&writes==0,"read-only mode");
+        Check((await service.ApplyAsync(c,40,200)).State==ChangeState.Invalid&&writes==0,"refuse out-of-bounds writes");
+        Check((await service.ApplyAsync(c,39,50)).State==ChangeState.Conflict&&writes==0,"reject stale state");
+        Check(await service.ApplyAsync(c,40,50)==new Reading(50,ChangeState.Confirmed)&&writes==1&&reads==3,"write and confirm");
+        Check((await service.ApplyAsync(c with { Write=_=>{} },50,80)).State==ChangeState.Different,"readback mismatch");
+        Check((await service.ApplyAsync(c with { Write=_=>throw new UnauthorizedAccessException() },50,55)) is
+            { State: ChangeState.Failed, Value:50 },"failed writes retain confirmed state");
+        Check((await service.ReadAsync(c with {Read=()=>throw new NotSupportedException()})).Value==null,"missing device");
+        var pair=await Task.WhenAll(service.ApplyAsync(c,50,57),service.ApplyAsync(c,50,58));
+        Check(pair.Count(r=>r.State==ChangeState.Confirmed)==1 && pair.Count(r=>r.State==ChangeState.Conflict)==1,"serialize competing writes");
+    }
+
+    private static async Task LiveReads()
+    {
+        var service=new SettingTransaction(true);
+        foreach(var setting in DeviceControls.All)
+        {
+            var reading=await service.ReadAsync(setting).WaitAsync(TimeSpan.FromSeconds(5));
+            Console.WriteLine($"{setting.Id}: {reading.State}");
+            Check(reading.State is ChangeState.Confirmed or ChangeState.Unavailable,"device query safety");
+        }
+        var radios=await DeviceRadios.ReadAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        Console.WriteLine($"Radio readings available: {radios.Count(x=>x.Enabled.HasValue)}");
+    }
+}

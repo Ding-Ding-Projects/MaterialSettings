@@ -106,6 +106,12 @@ public partial class MainWindow
         if (page.Id == "network-wifi") Add(RadioPanel("WiFi"));
         if (page.Id == "bluetooth") Add(RadioPanel("Bluetooth"));
         AddData(page.Id);
+        var readings = PlatformInsights.Read(page.Id);
+        if (readings.Count != 0)
+        {
+            var items = readings.Select(r => Fact(T(r.Label,r.Cantonese), T(r.Value,r.ValueCantonese)));
+            Add(Group(items));
+        }
         var settings = DeviceControls.All.Where(c => c.Page == page.Id).ToList();
         if (settings.Count > 0)
         {
