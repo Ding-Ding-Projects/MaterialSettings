@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+artifacts/
+packages/
+TestResults/
+node_modules/
+_site/
+*.pfx
+*.snk
+.env
+*.local.json
+tools/.cache/
+*.log
+*.tmp

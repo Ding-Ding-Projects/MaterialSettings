@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary
+*.woff2 binary
+/.github export-ignore
+/.githooks export-ignore
+/.agent export-ignore
+/BUILDER.md export-ignore

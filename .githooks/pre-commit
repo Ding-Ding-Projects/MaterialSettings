@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+checker="$HOME/.agents/skills/agent-global-memory/scripts/run-publication-language-local.mjs"
+if test -f "$checker"; then
+  node "$checker" --root "$(git rev-parse --show-toplevel)" --mode index
+else
+  echo "External publication policy unavailable on this contributor machine." >&2
+fi
