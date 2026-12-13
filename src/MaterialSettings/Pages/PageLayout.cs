@@ -112,7 +112,7 @@ public partial class MainWindow
             var items = readings.Select(r => Fact(T(r.Label,r.Cantonese), T(r.Value,r.ValueCantonese)));
             Add(Group(items));
         }
-        var settings = DeviceControls.All.Where(c => c.Page == page.Id).ToList();
+        var settings = DeviceControls.ForPage(page.Id).ToList();
         if (settings.Count > 0)
         {
             Add(Group(settings.Select(c=>SettingRow(c))));
@@ -160,18 +160,5 @@ public partial class MainWindow
         Notify(started ? T("Sent to Windows Settings. Availability varies by edition and device.",
             "已送交 Windows 設定。可用選項視乎版本同裝置。") :
             T("Windows could not open this page. Press Win+I to open Settings.","Windows 開唔到呢一頁。請按 Win+I 開啟設定。"));
-    }
-
-    private void BuildAll()
-    {
-        Heading(T("All settings","所有設定"),T("Browse by category, or pin a page to Home.","按分類瀏覽，或者將頁面釘選到首頁。"));
-        foreach (var section in DirectoryIndex.Sections.Skip(1))
-        {
-            var items = DirectoryIndex.Routes.Values.Where(d=>d.Category == section.Id && !d.Section).ToList();
-            var group = new Expander { Header = section.Name(_language) + "  (" + items.Count + ")", FontSize = 16 }
-                .Paint(Control.ForegroundProperty,"Ink").Named(section.Name(_language));
-            group.Expanded += (_,_) => group.Content ??= Stack(items.Select(p=>DestinationRow(p,true)).ToArray());
-            Add(Card(group,15));
-        }
     }
 }

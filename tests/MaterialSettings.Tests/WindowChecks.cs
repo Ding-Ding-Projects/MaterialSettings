@@ -122,6 +122,27 @@ internal sealed class WindowChecks(MainWindow window, string output)
                 await NavigateThroughSearch(id,entry.Title);
                 await Snapshot(id);
             }
+            await NavigateThroughSearch("all",DirectoryIndex.All.Title);
+            var byKind=Find<ComboBox>("WorkflowFilter");
+            foreach(var kind in Enum.GetValues<WorkflowKind>())
+            {
+                byKind.SelectedIndex=(int)kind+1;
+                await Settle(105);
+                int expected=SettingsCatalog.Pages.Count(p=>SettingWorkflows.For(p.Id)==kind);
+                Assert(Find<TextBlock>("AllSettingsCount").Text.Contains(expected.ToString()),
+                    "All settings workflow filter "+kind);
+            }
+            byKind.SelectedIndex=1;
+            await Settle(90);
+            await Snapshot("all-editable");
+            Find<Expander>("AllSection.accessibility").IsExpanded=true;
+            await Settle(80);
+            await Invoke("AllPage.accessibility-sticky-keys");
+            await Settle(300);
+            Assert(!Find<FrameworkElement>("Control.keyboard-sticky-keys").IsEnabled,"Read-only Sticky Keys detail editor");
+            await NavigateThroughSearch("sound-defaultinputproperties",DirectoryIndex.Resolve("sound-defaultinputproperties").Title);
+            await Settle(460);
+            Assert(!Find<FrameworkElement>("Control.microphone-level").IsEnabled,"Read-only default input editor");
             await CheckDisplayAndFormats();
             await NavigateThroughSearch("colors",DirectoryIndex.Resolve("colors").Title);
             var color=Find<TextBox>("PreviewAccent");

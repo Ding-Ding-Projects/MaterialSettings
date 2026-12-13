@@ -154,9 +154,12 @@
     const steps = [
       t('In Material Settings, press Ctrl+K and search for “' + page.title + '”.',
         '喺 Material Settings 撳 Ctrl+K，再搜尋「' + page.cantonese + '」。'),
-      page.nativeCount > 0 ?
+      page.workflow === 'Edit' ?
         t('Review the controls and readings on this page. For a Windows-managed action, choose the external arrow.',
           '查看本頁嘅控制項同讀數。要用 Windows 管理嘅選項，請揀外部箭嘴。') :
+        page.workflow === 'Inspect' ?
+        t('Review the local readings or preview first. To make a system-wide change, choose the external arrow.',
+          '先查看本機資料或預覽。要更改系統設定，請揀外部箭嘴。') :
         t('Choose the external arrow to continue in Windows Settings. Some links open the parent page.','揀外部箭嘴去 Windows 設定繼續。部分連結會開啟上一層嘅設定。'),
       t(page.steps,page.stepsCantonese)
     ];

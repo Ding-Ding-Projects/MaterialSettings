@@ -31,7 +31,7 @@ Read-only mode masks personal information, suppresses selected device queries an
 
 ## What works inside the workspace
 
-Home and eleven categories lead to **220 internal detail pages**, including 97 nested destinations. The shared setting service has **54 definitions across 15 pages**. Separate panels cover displays, desktop backgrounds, radio switches, audio sessions and printers. Other pages combine live observations, task guidance and explicit handoffs to Windows.
+Home and eleven categories lead to **220 internal detail pages**, including 97 nested destinations. Use **Home → All settings** to filter by page type. There are **33 pages with direct editors**, **85 with readings or previews** and **102 guided handoffs to Windows**. The shared setting service has **54 distinct definitions** on 15 primary pages, with six additional destinations sharing existing controls. Separate panels cover displays, desktop backgrounds, radio switches, audio sessions and printers. Other pages combine live observations, task guidance and explicit handoffs to Windows.
 
 **Full Windows Settings parity is incomplete.** Activation, sign-in, enrollment, advanced recovery and many other operations still open the official Windows interface. Availability varies by device, Windows edition and management policy. Material Settings is independent of Microsoft and leaves the built-in Settings application and protocol handler in place.
 
