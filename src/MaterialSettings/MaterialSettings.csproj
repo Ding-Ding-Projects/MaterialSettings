@@ -10,14 +10,15 @@
     <AssemblyName>MaterialSettings</AssemblyName>
     <RootNamespace>MaterialSettings</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon Condition="Exists('Artwork/Settings.ico')">Artwork/Settings.ico</ApplicationIcon>
+    <ApplicationIcon Condition="Exists('../../artifacts/Settings.ico')">../../artifacts/Settings.ico</ApplicationIcon>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <Product>Material Settings</Product>
     <Company>Ding Ding Projects</Company>
     <Authors>Ding Ding Projects</Authors>
     <Version>0.1.0</Version>
     <Description>Personal settings for Windows, built with WPF.</Description>
     <PublishTrimmed>false</PublishTrimmed>
-    <DebugType>embedded</DebugType>
+    <DebugType>none</DebugType>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Deterministic>true</Deterministic>
     <PathMap>$(MSBuildProjectDirectory)=/src/MaterialSettings</PathMap>

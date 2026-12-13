@@ -6,4 +6,4 @@ On Home, open **Manage pins** and choose the pages you use often. Pinning and un
 
 **Preferences** controls text scale, accent, motion, quiet hours, action sounds and privacy. For a custom color, enter a six-digit hex value such as `#176746` or adjust the red, green and blue sliders. Text contrast adapts for readability.
 
-Your app choices are saved under the current user's local application data in the MaterialSettings folder. Write permissions are required. If the current preferences are unreadable, the previous copy is tried, followed by defaults. See [the recovery guide](../wiki/pending/Recovery.md).
+Your app choices are saved under the current user's local application data in the DingDingProjects/MaterialSettings folder. Write permissions are required. If the current preferences are unreadable, the previous copy is tried, followed by defaults. See [the recovery guide](../wiki/pending/Recovery.md).

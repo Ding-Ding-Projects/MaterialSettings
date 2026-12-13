@@ -24,7 +24,7 @@ public sealed record StartOptions(string Profile, string? Page, bool ReadOnly)
 {
     public static StartOptions Read(IReadOnlyList<string> args)
     {
-        var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaterialSettings");
+        var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DingDingProjects", "MaterialSettings");
         string? page = null;
         bool inspect = args.Contains("--read-only");
         for (var i = 0; i + 1 < args.Count; i++)

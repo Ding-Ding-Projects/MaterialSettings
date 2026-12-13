@@ -2,6 +2,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $permitted = '/s','--silent','--run','--test','--portable','--package','--docs','--pdf','--companions'
 foreach ($option in $args) { if ($option -notin $permitted) { throw "Unknown build option $option" } }
+New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+& "$PSScriptRoot\WriteIcon.ps1" -Destination (Join-Path (Get-Location) 'artifacts\Settings.ico')
 $portable = $args -contains '--portable' -or $args -contains '--package'
 $project = 'src\MaterialSettings\MaterialSettings.csproj'
 $destination = 'src\MaterialSettings\bin\Release\net10.0-windows10.0.19041.0'

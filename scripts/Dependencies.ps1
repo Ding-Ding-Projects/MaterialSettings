@@ -57,7 +57,9 @@ if ($pack) {
 if ($args -contains '--bootstrap') { exit 0 }
 Write-Host "Using .NET SDK $(dotnet.exe --version)"
 $restoreArgs = @('restore','MaterialSettings.slnx','--nologo')
-if ($args -contains '--portable' -or $pack) { $restoreArgs += @('--runtime','win-x64','-p:SelfContained=true') }
+if ($args -contains '--portable' -or $pack) {
+    $restoreArgs = @('restore','src\MaterialSettings\MaterialSettings.csproj','--nologo','--runtime','win-x64','-p:SelfContained=true','-p:PublishSingleFile=true','-p:NuGetLockFilePath=obj\portable.packages.lock.json')
+}
 & dotnet.exe @restoreArgs
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if ($args -contains '--pdf') {
