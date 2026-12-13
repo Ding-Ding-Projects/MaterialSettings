@@ -12,6 +12,8 @@ internal static class UserParameters
 
     internal enum Parameter : uint
     {
+        GetMouse = 0x0003,
+        SetMouse = 0x0004,
         GetKeyboardSpeed = 0x000A,
         SetKeyboardSpeed = 0x000B,
         GetKeyboardDelay = 0x0016,
@@ -80,6 +82,57 @@ internal static class UserParameters
 
     internal static int ReadBoolean(Parameter action) => ReadNumber(action) == 0 ? 0 : 1;
 
+    internal static int ReadMouseAcceleration()
+    {
+        uint mode = ReadMouseParameters()[2];
+        if (mode > 2)
+            throw new NotSupportedException("Windows returned an unsupported pointer acceleration mode.");
+
+        return (int)mode;
+    }
+
+    internal static void WriteMouseAcceleration(int mode)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(mode);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(mode, 2);
+
+        // SPI_SETMOUSE takes both thresholds along with the mode. Keep the current threshold values.
+        uint[] requested = ReadMouseParameters();
+        if (requested[2] > 2)
+            throw new NotSupportedException("Windows returned an unsupported pointer acceleration mode.");
+
+        if (requested[2] == (uint)mode)
+            return;
+
+        uint firstThreshold = requested[0];
+        uint secondThreshold = requested[1];
+        requested[2] = (uint)mode;
+        Check(AccessStructure(Parameter.SetMouse, 0, requested, PersistAndBroadcast), Parameter.SetMouse);
+        uint[] actual = ReadMouseParameters();
+        if (actual[0] != firstThreshold || actual[1] != secondThreshold || actual[2] != (uint)mode)
+            throw new InvalidOperationException("Windows did not confirm the requested mode with the original thresholds.");
+    }
+
+    private static uint[] ReadMouseParameters()
+    {
+        // SPI_GETMOUSE returns exactly three 32-bit integers.
+        var values = new uint[3];
+        Check(AccessStructure(Parameter.GetMouse, 0, values, 0), Parameter.GetMouse);
+        return values;
+    }
+
+    internal static void WritePointedNumber(Parameter read, Parameter write, int value)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(value);
+        if (ReadNumber(read) == value)
+            return;
+
+        uint requested = (uint)value;
+        Check(SetPointedValue(write, 0, in requested, PersistAndBroadcast), write);
+        if (ReadNumber(read) != value)
+            throw new InvalidOperationException($"Windows did not confirm the value for {write}.");
+    }
+
     internal static int ReadPrimaryButton()
     {
         const int swapButton = 23; // SM_SWAPBUTTON
@@ -147,6 +200,10 @@ internal static class UserParameters
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", ExactSpelling = true, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AccessStructure(Parameter action, uint uiParam, [In, Out] uint[] settings, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", ExactSpelling = true, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetPointedValue(Parameter action, uint uiParam, in uint value, uint flags);
 
     [DllImport("user32.dll", ExactSpelling = true)]
     private static extern int GetSystemMetrics(int index);

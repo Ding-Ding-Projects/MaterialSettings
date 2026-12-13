@@ -6,6 +6,14 @@ Material Settings reads each preference through Win32. When you apply a change, 
 
 The mouse controls adjust the Windows double-click time, the default pointer hover interval and submenu delay. The text cursor setting changes how long the cursor continues to blink. The separate read-only blink interval is how long Windows waits between cursor inversions. The ClearType contrast setting requires ClearType font smoothing. Windows can display visual hints and reduce overlapped content in applications that honor those preferences.
 
+## Pointer precision, wheel routing and touch feedback
+
+Pointer acceleration exposes the Windows native off, one-threshold and two-threshold modes for relative mouse input. Changing the mode keeps both current thresholds, then reads all three fields back. The independent pointer speed setting and device-specific sensitivity or raw input are controlled separately. Wheel routing preserves all three native modes. Hybrid routes desktop app input to the focused window and Store app input to the window under the pointer. The ClickLock hold time applies only when ClickLock is enabled. Touch contact feedback exposes the documented off, on and presentation modes. It requires supported input hardware for any visual effect.
+
+Read-only verification can load the four controls, inspect their available choices and compare their reported values with the corresponding Windows settings where Windows displays them. Reading a control never calls a setter. Verifying the change itself requires a separate authorized interactive test. The Win32 APIs do not provide an atomic read-modify-write for pointer acceleration, so a concurrent external threshold change may be detected during readback.
+
+[Windows system parameters](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow) · [Wheel-routing modes](https://learn.microsoft.com/es-es/windows/win32/api/winuser/nf-winuser-systemparametersinfoa) · [Touch contact visualization](https://learn.microsoft.com/en-us/windows/win32/winmsg/contact-visualization)
+
 ## Window snapping
 
 The snapping controls cover docking windows at screen edges, restoring a maximized window by dragging its title bar, and maximizing window height at the monitor edge. The main Snap windows setting must be enabled to edit these options.
