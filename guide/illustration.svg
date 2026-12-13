@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" fill="none">
+  <defs>
+    <clipPath id="screen"><rect x="155" y="58" width="286" height="170" rx="13"/></clipPath>
+    <g id="fir"><path fill="currentColor" d="M0 0l-10 25h4l-9 17h5l-10 20h40L10 42h5L6 25h4z"/><path d="M0 28v47" stroke="currentColor" stroke-width="5"/></g>
+    <path id="ridge" d="M0 270Q65 249 114 218T205 211T310 212T421 177T542 141V320H0Z"/>
+  </defs>
+  <circle cx="305" cy="188" r="179" fill="#c0e8d2"/>
+  <path d="M50 130h85m307-86h64M90 88h42m328 35h80" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M405 195L508 78l32 41v150z" fill="#8ccfb5"/>
+  <use href="#ridge" fill="#73bda4"/>
+  <path d="M268 219h62l7 50h-76z" fill="#317565"/>
+  <path d="M261 253h76l-4-28h-68z" fill="#123e39"/>
+  <rect x="236" y="265" width="125" height="10" rx="5" fill="#155446"/>
+  <rect x="143" y="46" width="310" height="194" rx="22" fill="#113f3a"/>
+  <g clip-path="url(#screen)">
+    <path fill="#d1f6ea" d="M155 58h286v170H155z"/>
+    <circle cx="353" cy="112" r="35" fill="#ffbe53"/>
+    <path d="M145 176l98-69 25 17 23-14 90 70 65-36v95H145z" fill="#80cdb7"/>
+    <path d="M155 200l86-46 41 4 100-59 66 49v83H155z" fill="#429a81"/>
+    <path d="M171 171q51-40 110 0t165-4v65H171z" fill="#156653"/>
+    <path d="M280 228q55-36 169-35v42z" fill="#103f38"/>
+    <g color="#155347"><use href="#fir" x="411" y="120"/><use href="#fir" x="380" y="142"/></g>
+    <path d="M211 86h49m49 16h35m-22-6h38" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <rect x="75" y="141" width="163" height="105" rx="18" fill="#134b42" opacity=".22"/>
+  <rect x="70" y="134" width="163" height="105" rx="18" fill="#fbfff5" stroke="#b2e1c9" stroke-width="2"/>
+  <g stroke-width="7" stroke-linecap="round">
+    <path d="M92 161h118M92 187h118M92 213h118" stroke="#cde4d9"/>
+    <path d="M92 161h80M92 187h31M92 213h60" stroke="#16755c"/>
+  </g>
+  <g fill="#ffcb69" stroke="#135f4a" stroke-width="4"><circle cx="172" cy="161" r="8"/><circle cx="123" cy="187" r="8"/><circle cx="152" cy="213" r="8"/></g>
+  <path d="M0 320q87-89 194-62t346-58v120z" fill="#348a70"/>
+  <path d="M110 320q129-46 221-37t209-60v97z" fill="#155745"/>
+  <g color="#133f38"><use href="#fir" transform="translate(470 148) scale(1.55)"/><use href="#fir" transform="translate(511 182) scale(1.26)"/><use href="#fir" x="435" y="194"/></g>
+  <path d="M317 320q130-64 223-55v55z" fill="#0f423b"/>
+</svg>
