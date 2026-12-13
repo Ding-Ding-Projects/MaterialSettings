@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using static MaterialSettings.Platform.UserParameters;
 using static MaterialSettings.Platform.UserParameters.ValueArgument;
@@ -38,15 +37,49 @@ public static class AdditionalSettings
         SetTooltipFade = 0x1019,
         GetDisableOverlappedContent = 0x1040,
         SetDisableOverlappedContent = 0x1041,
+        GetMouseClickLockTime = 0x2008,
+        SetMouseClickLockTime = 0x2009,
         GetFontSmoothingType = 0x200A,
         GetFontSmoothingContrast = 0x200C,
         SetFontSmoothingContrast = 0x200D,
+        GetContactVisualization = 0x2018,
+        SetContactVisualization = 0x2019,
+        GetMouseWheelRouting = 0x201C,
+        SetMouseWheelRouting = 0x201D,
         GetCaretTimeout = 0x2022,
         SetCaretTimeout = 0x2023
     }
 
     public static IReadOnlyList<SystemSetting> All { get; } = Array.AsReadOnly<SystemSetting>(
     [
+        Setting("mouse-acceleration-mode", Mouse, "Pointer acceleration (Enhance pointer precision)", "指標加速（增強指標準確度）",
+            "Change the Windows acceleration mode for relative mouse movement while keeping both thresholds.",
+            "調校 Windows 嘅相對滑鼠移動加速模式，保留兩個原有門檻。",
+            0, 2, "", ReadMouseAcceleration, WriteMouseAcceleration,
+            choices: ["Off", "One threshold", "Two thresholds"],
+            choicesCantonese: ["關閉", "一個門檻", "兩個門檻"]),
+        Setting("mouse-wheel-routing", "mouse-scrolling", "Scroll inactive windows", "捲動非使用中視窗",
+            "Choose whether wheel input goes to the focused app or the app under the pointer. Hybrid is a compatibility mode.",
+            "揀滾輪輸入會送畀有焦點嘅應用程式，定係指標下面嘅應用程式。混合路由係相容模式。",
+            0, 2, "", () => ReadNumber((Parameter)SystemAction.GetMouseWheelRouting),
+            value => WritePointedNumber((Parameter)SystemAction.GetMouseWheelRouting,
+                (Parameter)SystemAction.SetMouseWheelRouting, value),
+            choices: ["Focused app", "Hybrid", "App under pointer"],
+            choicesCantonese: ["有焦點嘅應用程式", "混合", "指標下面嘅應用程式"]),
+        Setting("mouse-click-lock-delay", Mouse, "ClickLock hold time", "鎖定點擊撳住時間",
+            "Choose how long to hold the primary mouse button to lock it. ClickLock uses this delay when enabled.",
+            "揀主要滑鼠掣要撳住幾耐先鎖定。開啟鎖定點擊先會用呢個時間。",
+            200, 2200, "ms", () => ReadNumber((Parameter)SystemAction.GetMouseClickLockTime),
+            value => WritePointedNumber((Parameter)SystemAction.GetMouseClickLockTime,
+                (Parameter)SystemAction.SetMouseClickLockTime, value)),
+        Setting("touch-contact-visualization", "easeofaccess-mousepointer", "Touch indicator", "觸控指示",
+            "Choose Windows contact feedback for supported touch input.",
+            "揀支援嘅觸控輸入會顯示邊種 Windows 提示。",
+            0, 2, "", () => ReadNumber((Parameter)SystemAction.GetContactVisualization),
+            value => WritePointedNumber((Parameter)SystemAction.GetContactVisualization,
+                (Parameter)SystemAction.SetContactVisualization, value),
+            choices: ["Off", "On", "Presentation mode"],
+            choicesCantonese: ["關閉", "開啟", "簡報模式"]),
         Setting("mouse-double-click-time", Mouse, "Double-click time", "雙擊時間",
             "Maximum time between clicks for Windows to recognize a double-click.", "Windows 將兩次點擊當作雙擊嘅最長間隔。",
             1, 5000, "ms", () => (int)GetDoubleClickTime(),
@@ -69,7 +102,8 @@ public static class AdditionalSettings
         Setting("text-caret-blink-timeout", "easeofaccess-cursor", "Stop cursor blinking after", "文字游標停止閃動時間",
             "Time until a supported text cursor stops blinking. 0 means it keeps blinking.",
             "支援嘅文字游標閃動幾耐先停止。0 代表一直閃動。",
-            0, 600000, "ms", () => ReadNumber((Parameter)SystemAction.GetCaretTimeout), WriteCaretTimeout),
+            0, 600000, "ms", () => ReadNumber((Parameter)SystemAction.GetCaretTimeout),
+            value => WritePointedNumber((Parameter)SystemAction.GetCaretTimeout, (Parameter)SystemAction.SetCaretTimeout, value)),
         Toggle("visual-combo-animation", Effects, "Animate drop-down lists", "播放下拉清單動畫",
             "Animate the opening of supported drop-down controls.", "支援嘅下拉控制項開啟時播放動畫。",
             SystemAction.GetComboBoxAnimation, SystemAction.SetComboBoxAnimation, PvParam),
@@ -118,7 +152,7 @@ public static class AdditionalSettings
 
     private static SystemSetting Setting(string id, string page, string title, string cantonese, string help,
         string helpCantonese, int minimum, int maximum, string unit, Func<int> read, Action<int> write,
-        Func<string?>? checkWrite = null) =>
+        Func<string?>? checkWrite = null, string[]? choices = null, string[]? choicesCantonese = null) =>
         new(id, page, title, cantonese, help, helpCantonese, minimum, maximum, 1, unit,
             () =>
             {
@@ -138,29 +172,10 @@ public static class AdditionalSettings
                     throw new InvalidOperationException(unavailable);
 
                 write(value);
-            });
+            }, choices, choicesCantonese);
 
     private static string? SnapRequired() => ReadBoolean(Parameter.GetWindowArranging) != 0
         ? null : "Enable Snap windows before changing this value.";
-
-    private static void WriteCaretTimeout(int value)
-    {
-        const uint persistAndBroadcast = 0x0003; // SPIF_UPDATEINIFILE | SPIF_SENDCHANGE
-        uint duration = (uint)value;
-        // This action takes a pointer to the duration. Other numeric actions use the scalar overload.
-        if (!SystemParametersInfoW(SystemAction.SetCaretTimeout, 0, in duration, persistAndBroadcast))
-        {
-            int error = Marshal.GetLastPInvokeError();
-            if (error == 0)
-                throw new InvalidOperationException("Windows declined to change the caret timeout.");
-
-            throw new Win32Exception(error);
-        }
-    }
-
-    [DllImport("user32.dll", ExactSpelling = true, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SystemParametersInfoW(SystemAction action, uint uiParam, in uint value, uint flags);
 
     [DllImport("user32.dll", ExactSpelling = true)]
     private static extern uint GetDoubleClickTime();
