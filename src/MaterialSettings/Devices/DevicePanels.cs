@@ -3,7 +3,7 @@ using static MaterialSettings.Presentation.Elements;
 namespace MaterialSettings.Devices;
 
 internal sealed record DeviceItem(string Name, string Status, string Detail,
-    AudioSession? Session = null, PrinterInfo? Printer = null);
+    AudioSession? Session = null, PrinterInfo? Printer = null, EndpointLevel? Endpoint = null);
 
 public static class DevicePanels
 {
@@ -53,6 +53,7 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
     private readonly TextBlock status = Sub("");
     private readonly StackPanel content = Stack();
     private int generation;
+    private int endpointIndex;
     private bool applying;
 
     internal FrameworkElement Render(TextBlock title, bool narrow)
@@ -77,6 +78,7 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
         {
             var items = await Task.Run(() => DeviceInventory.Read(pageId, t)).WaitAsync(TimeSpan.FromSeconds(15));
             if (ticket != generation || !content.IsLoaded) return;
+            endpointIndex = 0;
             status.Text = items.Count == 0
                 ? t("Nothing reported. Check the connection, then refresh.", "搵唔到裝置。請檢查連線再重新整理。")
                 : t($"Found {items.Count}. Select a row for details.", $"搵到 {items.Count} 項。揀一行睇詳細資料。");
@@ -94,7 +96,19 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
     {
         var details = Stack(Sub(item.Detail));
         details.Visibility = Visibility.Collapsed;
-        if (item.Session is { } session) AddMixer(details, item.Name, session);
+        if (item.Session is { } session)
+            AddLevelEditor(details, item.Name, session.Percent, session.Muted,
+                t("Session volume", "工作階段音量"), t("Apply to this session", "套用至呢個工作階段"),
+                (percent, mute) => AudioMixer.Change(session, percent, mute));
+        int? editor = null;
+        if (item.Endpoint is { } endpoint)
+        {
+            editor = endpointIndex++;
+            string level = endpoint.Input ? t("Input gain", "輸入增益") : t("Output volume", "輸出音量");
+            AddLevelEditor(details, item.Name, endpoint.Percent, endpoint.Muted, level,
+                t("Apply to this device", "套用至呢部裝置"),
+                (percent, mute) => AudioEndpoints.Change(endpoint, percent, mute), editor);
+        }
         if (item.Printer is { } printer && !printer.Default && !readOnly && pageId != "printers-queue")
         {
             details.Children.Add(Sub(t("Changing the default may turn off automatic printer selection.",
@@ -105,6 +119,7 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
         var label = Text(item.Name, 15, "Ink", true);
         var icon = Icon("\uE70D", 14);
         var toggle = Button(item.Name, () => { }, "Ghost");
+        if (editor != null) AutomationProperties.SetAutomationId(toggle, $"EndpointRow{editor}");
         toggle.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         toggle.MinHeight = 48;
         toggle.Content = Columns(Stack(label, Sub(item.Status)), icon.Space(l: 8));
@@ -123,29 +138,38 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
         rows.Children.Add(details.Space(l: 8, r: 8, b: 6));
     }
 
-    private void AddMixer(StackPanel details, string name, AudioSession session)
+    private void AddLevelEditor(StackPanel details, string name, int percent, bool muted,
+        string label, string action, Func<int, bool, bool> change, int? editor = null)
     {
         if (readOnly) return;
         var level = Sub("");
         var slider = new Slider
         {
-            Minimum = 0, Maximum = 100, Value = session.Percent, IsSnapToTickEnabled = true,
+            Minimum = 0, Maximum = 100, Value = percent, IsSnapToTickEnabled = true,
             TickFrequency = 1, SmallChange = 1, LargeChange = 5, MinHeight = 48
-        }.Named(name + " " + t("Session volume", "工作階段音量"));
-        var mute = new CheckBox { Content = Text(t("Mute", "靜音")), IsChecked = session.Muted, MinHeight = 48 }
+        }.Named(name + " " + label);
+        var mute = new CheckBox { Content = Text(t("Mute", "靜音")), IsChecked = muted, MinHeight = 48 }
             .Named(name + " " + t("Mute", "靜音"));
-        var save = Button(t("Apply to this session", "套用至呢個工作階段"),
+        var save = Button(action,
             () =>
             {
                 int requested = (int)slider.Value;
-                bool muted = mute.IsChecked == true;
-                _ = Apply(() => AudioMixer.Change(session, requested, muted));
+                bool requestedMute = mute.IsChecked == true;
+                if (requested == percent && requestedMute == muted) return;
+                _ = Apply(() => change(requested, requestedMute));
             });
+        if (editor != null)
+        {
+            AutomationProperties.SetAutomationId(slider, $"EndpointLevel{editor}");
+            AutomationProperties.SetAutomationId(mute, $"EndpointMute{editor}");
+            AutomationProperties.SetAutomationId(save, $"EndpointApply{editor}");
+            AutomationProperties.SetName(save, action + " · " + name);
+        }
         save.MinHeight = 48;
         void Update()
         {
-            level.Text = t($"Volume {slider.Value:0}%", $"音量 {slider.Value:0}%");
-            save.IsEnabled = slider.Value != session.Percent || mute.IsChecked != session.Muted;
+            level.Text = $"{label} · {slider.Value:0}%";
+            save.IsEnabled = slider.Value != percent || mute.IsChecked != muted;
         }
         slider.ValueChanged += (_, _) => Update();
         mute.Click += (_, _) => Update();
@@ -165,7 +189,10 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
         finally { applying = false; content.IsEnabled = true; }
         if (!content.IsLoaded) return;
         notify(verified ? t("Change verified.", "已核實更改。") :
-            t("Could not verify the change. Check the refreshed values.", "未能核實更改。請查看更新後嘅數值。"));
+            pageId == "sound-devices"
+                ? t("The device changed or the driver could not confirm the full edit. Mute or volume may already have changed. Review both refreshed values.",
+                    "裝置有變，或者驅動程式未能確認所有更改。靜音或音量可能已經改咗，請核對更新後嘅兩個數值。")
+                : t("Could not verify the change. Check the refreshed values.", "未能核實更改。請查看更新後嘅數值。"));
         await Refresh();
     }
 }

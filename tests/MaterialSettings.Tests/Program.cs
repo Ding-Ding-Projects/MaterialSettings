@@ -19,6 +19,7 @@ internal static class Program
             CheckCatalog();
             CheckWallpaper();
             CheckPermissions();
+            CheckEndpointIdentity();
             CheckUsageAndContrast();
             RegionFormatChecks.Run(Check);
             CheckSearch();
@@ -119,6 +120,17 @@ internal static class Program
         try { FindSettings.Search(index,"[",new(true)); } catch(RegexParseException) { rejected=true; }
         Check(rejected,"invalid regex rejected");
         Check(FindSettings.Search(index,"[",new()).Count==0,"literal bracket in plain search");
+    }
+
+    private static void CheckEndpointIdentity()
+    {
+        var state=new Devices.EndpointLevel("speaker",false,.353f,false);
+        Check(state.Matches(state,35,false),"endpoint level and mute baseline");
+        Check(!(state with {Id="other"}).Matches(state,35,false),"device switch with identical level");
+        Check(!(state with {Input=true}).Matches(state,35,false),"input and output identities are distinct");
+        Check(!(state with {Scalar=.354f}).Matches(state,35,false),"rounded levels never hide a changed reading");
+        Check(!state.Matches(state,35,true),"mute mismatch");
+        Check((state with {Scalar=.53f,Muted=true}).Matches(state,53,true),"requested gain and mute verified together");
     }
 
     private static void CheckPermissions()
