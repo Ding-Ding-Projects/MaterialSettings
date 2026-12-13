@@ -190,8 +190,8 @@ internal sealed class DeviceView(string pageId, Func<string,string,string> t, Ac
         if (!content.IsLoaded) return;
         notify(verified ? t("Change verified.", "已核實更改。") :
             pageId == "sound-devices"
-                ? t("Device or level changed, or the driver could not confirm all changes. Review the refreshed values.",
-                    "裝置或音量有變，或者驅動程式未能確認所有更改。請查看更新後嘅數值。")
+                ? t("The device changed or the driver could not confirm the full edit. Mute or volume may already have changed. Review both refreshed values.",
+                    "裝置有變，或者驅動程式未能確認所有更改。靜音或音量可能已經改咗，請核對更新後嘅兩個數值。")
                 : t("Could not verify the change. Check the refreshed values.", "未能核實更改。請查看更新後嘅數值。"));
         await Refresh();
     }
