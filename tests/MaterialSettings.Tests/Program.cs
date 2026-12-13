@@ -20,6 +20,7 @@ internal static class Program
             CheckWallpaper();
             CheckPermissions();
             CheckUsageAndContrast();
+            RegionFormatChecks.Run(Check);
             CheckSearch();
             CheckPreferences();
             CheckWords();
@@ -228,6 +229,7 @@ internal static class Program
 
     private static async Task LiveReads()
     {
+        RegionFormatChecks.LiveReads(Check);
         var service=new SettingTransaction(true);
         foreach(var setting in DeviceControls.All)
         {

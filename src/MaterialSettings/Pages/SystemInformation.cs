@@ -29,7 +29,8 @@ public partial class MainWindow
                 NetworkDetails(page);break;
             case "yourinfo":AccountSummary();break;
             case "powersleep":case "batterysaver-usagedetails":BatteryFacts();break;
-            case "dateandtime":case "date-time-zone":case "regionformatting":case "regionlanguage":ClockSummary();break;
+            case "regionformatting": ShowRegionFormats();break;
+            case "dateandtime":case "date-time-zone":case "regionlanguage":ClockSummary();break;
             case "appsfeatures":InstalledApps(false);SoftwareInventory(false);break;
             case "installed-app-options":case "installed-app-background":SoftwareInventory(false);break;
             case "startupapps":InstalledApps(true);break;

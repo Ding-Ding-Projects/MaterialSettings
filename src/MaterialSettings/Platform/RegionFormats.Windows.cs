@@ -29,6 +29,8 @@ internal sealed class WindowsRegionFormatBackend : IRegionFormatBackend
         return name.ToString();
     }
 
+    public string GetCalendar(string localeName) => ReadLocaleString(localeName, CalendarType);
+
     public string Read(string localeName, RegionFormatField field) => ReadLocaleString(localeName, SettingType(field));
 
     public IReadOnlyList<string> Enumerate(string localeName, RegionFormatField field)

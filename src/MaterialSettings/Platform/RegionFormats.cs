@@ -9,11 +9,12 @@ public enum RegionFormatField { ShortDate, ShortTime, FirstDayOfWeek, Measuremen
 public sealed record RegionFormatChoice(string Value, string Label, string Cantonese, string Preview);
 
 public sealed record RegionFormatSnapshot(string LocaleName, RegionFormatField Field, string Value,
-    IReadOnlyList<RegionFormatChoice> Choices, bool NotificationComplete = true);
+    IReadOnlyList<RegionFormatChoice> Choices, bool BroadcastAccepted = true, string? Calendar = null);
 
 public interface IRegionFormatBackend
 {
     string GetLocaleName();
+    string GetCalendar(string localeName);
     string Read(string localeName, RegionFormatField field);
     IReadOnlyList<string> Enumerate(string localeName, RegionFormatField field);
     string Preview(string localeName, RegionFormatField field, string value);
@@ -53,7 +54,7 @@ public sealed class RegionFormats
         lock (_operations)
         {
             RegionFormatSnapshot current = ReadSnapshot(expected.LocaleName, expected.Field);
-            if (!string.Equals(current.Value, expected.Value, StringComparison.Ordinal))
+            if (current.Calendar != expected.Calendar || !string.Equals(current.Value, expected.Value, StringComparison.Ordinal))
                 throw new InvalidOperationException("This regional format changed in Windows. Refresh before applying.");
 
             if (string.Equals(current.Value, requested, StringComparison.Ordinal))
@@ -73,20 +74,22 @@ public sealed class RegionFormats
                 throw new ArgumentException("The selected format is unavailable for the current region.", nameof(requested));
 
             EnsureUnchanged(expected.LocaleName, expected.Field, expected.Value);
+            EnsureCalendar(expected.LocaleName, expected.Field, expected.Calendar);
             _backend.Write(expected.LocaleName, expected.Field, requested);
             bool notified = _backend.Notify();
 
             RegionFormatSnapshot confirmed = ReadSnapshot(expected.LocaleName, expected.Field);
-            if (!string.Equals(confirmed.Value, requested, StringComparison.Ordinal))
+            if (confirmed.Calendar != expected.Calendar || !string.Equals(confirmed.Value, requested, StringComparison.Ordinal))
                 throw new InvalidOperationException("Windows did not confirm the selected regional format.");
 
-            return confirmed with { NotificationComplete = notified };
+            return confirmed with { BroadcastAccepted = notified };
         }
     }
 
     private RegionFormatSnapshot ReadSnapshot(string localeName, RegionFormatField field)
     {
         EnsureLocale(localeName);
+        string? calendar = field == RegionFormatField.ShortDate ? _backend.GetCalendar(localeName) : null;
         string value = _backend.Read(localeName, field);
         IReadOnlyList<RegionFormatChoice> choices = field switch
         {
@@ -100,7 +103,8 @@ public sealed class RegionFormats
             _ => throw new ArgumentOutOfRangeException(nameof(field))
         };
         EnsureUnchanged(localeName, field, value);
-        return new RegionFormatSnapshot(localeName, field, value, choices);
+        EnsureCalendar(localeName, field, calendar);
+        return new RegionFormatSnapshot(localeName, field, value, choices, Calendar:calendar);
     }
 
     private IReadOnlyList<RegionFormatChoice> Patterns(string localeName, RegionFormatField field, string current)
@@ -141,6 +145,12 @@ public sealed class RegionFormats
         EnsureLocale(localeName);
         if (!string.Equals(actual, expected, StringComparison.Ordinal))
             throw new InvalidOperationException("This regional format changed in Windows. Refresh before applying.");
+    }
+
+    private void EnsureCalendar(string localeName, RegionFormatField field, string? calendar)
+    {
+        if (field == RegionFormatField.ShortDate && _backend.GetCalendar(localeName) != calendar)
+            throw new InvalidOperationException("Calendar changed. Refresh the date options.");
     }
 
     private void EnsureLocale(string expected)
