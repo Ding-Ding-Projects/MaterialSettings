@@ -48,6 +48,17 @@ Windows provides separate calls to read and change pictures, placement, album an
 
 **Accent color** displays the current Windows shades. The separate desktop backing color picker accepts a preset or an exact six-digit hexadecimal value prefixed by #. Applying it affects the background around a picture. It does not recolor Windows controls.
 
+## Compare an accent with text and backgrounds
+
+Open **Colors**, **Accent color**, **Themes** or **Contrast themes**. The Windows accent readout stays separate from the example. Choose **Copy Windows accent** for the current system value. If Windows cannot supply its palette, the panel labels the example colors and omits the system copy option.
+
+1. Select a swatch or type an opaque six-digit color such as `#176746` in **Preview accent**. A check mark identifies a matching swatch. Use **Copy preview accent** to reuse the chosen code. Privacy mode omits both copy buttons.
+2. Switch between light, dark and high-contrast examples. **Windows colors** reads the current window text and background. **Custom** lets you enter both colors separately. Incorrect codes hide the sample until corrected.
+3. Compare the body, underlined link and selected text with the ratios below the sample. Each row lists the foreground first. The link uses your accent. Selected text uses whichever of black or white contrasts more with that accent.
+4. Use **Refresh appearance** to discard the preview and read Windows again. The comparison does not apply a theme or save your draft. Use Windows Settings to activate system-wide colors. The separate **Apply desktop color** action changes only the backing color described above.
+
+The tool compares opaque sRGB colors using relative luminance. For regular text, [WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) requires 4.5:1 and [AAA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) requires 7:1. The displayed ratio truncates to two decimal places. The grade uses the full value. These results describe color pairs only and cannot certify a complete theme or application.
+
 ## Inspect shell preferences
 
 **Start** and **Taskbar** read available saved preferences without changing the shell. On supported systems the taskbar page also reports the primary bar’s size, edge and auto-hide state. The saved values can be absent or superseded by Windows. **Text input** and **Touch keyboard** show touch and caret information and provide a transient typing field. Use Windows Settings for changes to these preferences.

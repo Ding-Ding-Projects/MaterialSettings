@@ -1,22 +1,20 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Controls.Primitives;
 using Microsoft.Win32;
-using Windows.UI.ViewManagement;
 using static MaterialSettings.Display.PanelView;
 
 namespace MaterialSettings.Display;
 
 internal static class Appearance
 {
-    public static FrameworkElement Create(PanelView ui, bool themes)
+    public static FrameworkElement Create(PanelView ui, string pageId)
     {
         var page = new StackPanel();
         void Refresh()
         {
             page.Children.Clear();
-            if (themes)
+            if (pageId == "themes")
             {
                 page.Children.Add(ui.Section(ui.T("Windows appearance", "Windows 外觀"),
                     Label(ui.T("Windows mode", "Windows 模式")), Note(Mode(ui, "SystemUsesLightTheme")),
@@ -26,8 +24,8 @@ internal static class Appearance
                     Note(ui.T("Windows manages themes. Individual apps may use their own appearance.",
                         "主題由 Windows 管理。個別應用程式可以用自己嘅外觀。"))));
             }
-            page.Children.Add(Accent(ui));
-            if (!themes && !ui.Private)
+            page.Children.Add(ColorPreview.Create(ui, pageId == "easeofaccess-highcontrast"));
+            if (!ui.Private && pageId is ("colors" or "colors-accent"))
             {
                 if (SystemParameters.HighContrast)
                     page.Children.Add(ui.Section(ui.T("Contrast theme", "高對比主題"),
@@ -54,31 +52,6 @@ internal static class Appearance
         }
         catch (Exception) { /* A restricted profile may have no readable preference. */ }
         return ui.T("Preference unavailable", "未能讀取偏好設定");
-    }
-
-    private static Border Accent(PanelView ui)
-    {
-        string title = ui.T("Windows accent", "Windows 強調色");
-        try
-        {
-            var settings = new UISettings();
-            var palette = new UniformGrid { Columns = 7, Margin = new Thickness(0, 10, 0, 8) };
-            foreach (var tone in new[] { UIColorType.AccentDark3, UIColorType.AccentDark2,
-                UIColorType.AccentDark1, UIColorType.Accent, UIColorType.AccentLight1,
-                UIColorType.AccentLight2, UIColorType.AccentLight3 })
-            {
-                var color = settings.GetColorValue(tone);
-                palette.Children.Add(Swatch(Color.FromRgb(color.R, color.G, color.B)));
-            }
-            var main = settings.GetColorValue(UIColorType.Accent);
-            return ui.Section(title, palette, Label($"#{main.R:X2}{main.G:X2}{main.B:X2}"),
-                Note(ui.T("The middle shade is the current accent. Windows supplies the lighter and darker shades.",
-                    "中間係目前嘅強調色，其餘深淺色調由 Windows 提供。")));
-        }
-        catch (Exception)
-        {
-            return ui.Section(title, Note(ui.T("Windows did not return accent colors.", "未能讀取 Windows 強調色。")));
-        }
     }
 
     private static Border Swatch(Color color) => new()
@@ -125,14 +98,14 @@ internal static class Appearance
         input.TextChanged += (_, _) =>
         {
             string value = input.Text.Trim();
-            if (value.Length != 7 || value[0] != '#' || !value.Skip(1).All(Uri.IsHexDigit))
+            if (!ColorContrast.TryParse(value, out var parsed))
             {
                 validation.Text = ui.T("Enter # and six hexadecimal digits.", "請輸入 # 加六位十六進制數字。");
                 apply.IsEnabled = false;
                 return;
             }
             validation.Text = "";
-            selected = (Color)ColorConverter.ConvertFromString(value);
+            selected = parsed;
             if (picker.SelectedItem is string chosen && !chosen.Equals(value, StringComparison.OrdinalIgnoreCase))
                 picker.SelectedIndex = -1;
             sample.Background = new SolidColorBrush(selected);
