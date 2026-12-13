@@ -4,7 +4,18 @@
 
 Open **Display**, then select a numbered desktop on the map or use the list below it. The map follows desktop coordinates. Mirrored monitors can share one rectangle. Numbers describe this list and can differ from Windows identification numbers. Refresh after docking or disconnecting a monitor.
 
-Open **Advanced display** and choose a resolution to see progressive refresh rates reported for the current pixel depth and rotation. The driver reports whole hertz. A missing rate or driver default means no precise value was available. Use Windows Settings to apply a mode with its own confirmation and automatic recovery. This viewer never switches video modes.
+## Check a resolution and refresh rate
+
+1. On **Display** or **Advanced display**, select the desktop and choose a resolution. The refresh list contains progressive modes reported for this rotation and pixel depth. The API reports whole hertz. A driver default is not a precise reading.
+2. Choose the refresh rate. Compare the shapes, reduced width-to-height ratios, pixel count difference and approximate interval between refreshes. Each illustration scales independently. For example, 1366 × 768 reduces to 683:384, close to but different from 16:9.
+3. Select **Check compatibility**. The viewer rereads the active mode and enumerates the selected combination again. It submits that driver-supplied mode for [test-only validation](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw) using only `CDS_TEST`. A combination the driver accepts still needs visual confirmation. This viewer never switches, saves or resets a mode.
+4. If the result is inconclusive, refresh the displays and reselect the desktop. A disconnected output, incomplete driver information or a newly changed mode can invalidate your selection. Changing either selection clears its previous result. Use Windows Settings to select and confirm the actual mode.
+
+## Compare warm tones and color filters
+
+Open **Night light** for a warmth example or **Color filters** for grayscale, inversion and inverted grayscale. Move the strength slider with the pointer or arrow keys. At zero, both drawings have the same source colors. Compare the six swatches and the original and adjusted blue codes, then select **Reset preview** to return to the initial example.
+
+The drawing is local sample artwork. Warmth reduces blue and green in the illustration. The other examples blend the original with a simple transformation. They do not measure or replicate an active Windows filter, color-temperature setting or accessibility profile. They leave the desktop, display and schedules unchanged. Use Windows Settings to turn an effect on or off.
 
 ## Adjust brightness
 
