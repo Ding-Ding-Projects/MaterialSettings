@@ -10,7 +10,17 @@ foreach ($option in $args) { if ($option -notin @('/s','--silent','--package-onl
 $flags = @('--portable')
 if ($args -contains '/s' -or $args -contains '--silent') { $flags += '/s' }
 . "$PSScriptRoot\Release.ps1"
-if (!$localOnly) { Assert-PublicationReady }
+if (!$localOnly) {
+    Assert-PublicationReady
+    $tip = & git.exe rev-parse HEAD
+    if (!(Test-ReadingAssets $tip)) {
+        $options = @('--pdf','--companions')
+        if ($flags -contains '/s') { $options += '/s' }
+        & "$root\build.bat" @options
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        if (!(Test-ReadingAssets $tip)) { throw 'Guide and build tools do not match this source revision.' }
+    }
+}
 & "$root\build.bat" @flags
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 $receipt = Get-Content -Raw -LiteralPath artifacts\build.json | ConvertFrom-Json
@@ -76,9 +86,8 @@ if (!$localOnly) {
     Assert-PublicationReady
     $inputs = @($expected | ForEach-Object { Join-Path $final $_ })
     $inputs += $exe
-    $inputs += Join-Path $root 'artifacts\MaterialSettings-Guide.pdf'
-    $inputs += Join-Path $root 'artifacts\companions\MaterialSettings-Builder.exe'
-    $inputs += Join-Path $root 'artifacts\companions\MaterialSettings-Guide.exe'
+    if (!(Test-ReadingAssets $receipt.revision)) { throw 'Reading assets changed.' }
+    $inputs += @(Get-ReadingFiles)
     $source = Get-Content -Raw _site\version.json | ConvertFrom-Json
     if ($source.revision -ne $receipt.revision) { throw 'Build the documentation for this revision first.' }
     Publish-DesktopRelease $inputs $receipt.revision

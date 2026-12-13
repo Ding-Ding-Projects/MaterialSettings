@@ -67,6 +67,17 @@ if ($args -contains '--pdf') {
 if ($args -contains '--companions') {
     & node.exe companions\package.cjs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    if ($args -contains '--pdf' -and $revision -match '^[0-9a-f]{40}$') {
+        $root = (Get-Location).Path
+        . "$PSScriptRoot\Release.ps1"
+        $confirmed = @()
+        foreach ($file in Get-ReadingFiles) {
+            $confirmed += [ordered]@{name=(Split-Path -Leaf $file);sha256=(Get-Digest $file)}
+        }
+        [ordered]@{revision=$revision;files=$confirmed} | ConvertTo-Json -Depth 4 |
+            Set-Content -LiteralPath artifacts\reading.json -Encoding UTF8
+        if (!(Test-ReadingAssets $revision)) {throw 'Could not verify reading assets.'}
+    }
 }
 if ($args -contains '--run') { Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) }
 Write-Host "Built $exe"

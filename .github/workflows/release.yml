@@ -1,0 +1,71 @@
+name: Desktop release
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'Ding-Ding-Projects/MaterialSettings'
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Build the phone edition and the two portable companions
+        shell: cmd
+        run: build.bat /s --pdf --companions
+      - name: Build the self-contained application and Squirrel installer
+        shell: cmd
+        run: build-installer.bat /s --package-only
+      - name: Export the verified release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-bundle-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
+          path: |
+            artifacts/installer/Setup.exe
+            artifacts/installer/RELEASES
+            artifacts/installer/*-full.nupkg
+            artifacts/portable/MaterialSettings.exe
+            artifacts/companions/MaterialSettings-Builder.exe
+            artifacts/companions/MaterialSettings-Guide.exe
+            artifacts/MaterialSettings-Guide.pdf
+            artifacts/installer.json
+            artifacts/reading.json
+            artifacts/build.json
+  publish:
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-bundle-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts
+      - name: Publish a unique release and confirm its downloads
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.ref == 'refs/heads/main' && (secrets.RELEASE_TOKEN || secrets.ORG_TOKEN) || secrets.GITHUB_TOKEN }}
+        run: .\scripts\PublishWorkflow.ps1

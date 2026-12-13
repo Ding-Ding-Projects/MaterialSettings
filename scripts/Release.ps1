@@ -60,6 +60,26 @@ function New-DesktopPackage([string]$Stage,[string]$Destination,[string]$Release
     if ($LASTEXITCODE -or !(Test-Path -LiteralPath $Destination)) { throw 'The NuGet payload is unavailable.' }
 }
 
+function Get-ReadingFiles {
+    foreach ($file in @('MaterialSettings-Guide.pdf','companions\MaterialSettings-Guide.exe','companions\MaterialSettings-Builder.exe')) {
+        Join-Path $root "artifacts\$file"
+    }
+}
+
+function Test-ReadingAssets([string]$Revision) {
+    if ($Revision -notmatch '^[0-9a-f]{40}$') { return $false }
+    try {
+        $record = Get-Content -Raw -LiteralPath (Join-Path $root 'artifacts\reading.json') | ConvertFrom-Json
+        if ($record.revision -ne $Revision -or $record.files.Count -ne 3) { return $false }
+        foreach ($path in Get-ReadingFiles) {
+            $file = Get-Item -LiteralPath $path
+            $saved = @($record.files | Where-Object { $_.name -eq $file.Name })
+            if ($saved.Count -ne 1 -or $file.Length -le 0 -or $saved[0].sha256 -ne (Get-Digest $path)) {return $false}
+        }
+        return $true
+    } catch { return $false }
+}
+
 function Assert-PublicationReady {
     if (!(Get-Command gh.exe -ErrorAction SilentlyContinue)) { throw 'The GitHub CLI is required to publish.' }
     & gh.exe auth status --active --hostname github.com *> $null
@@ -90,7 +110,7 @@ function Publish-DesktopRelease([string[]]$Files,[string]$Revision) {
     $checksums = Join-Path $root 'artifacts\SHA256SUMS.txt'
     [IO.File]::WriteAllLines($checksums,[string[]]$hashes,[Text.UTF8Encoding]::new($false))
     $Files += $checksums
-    $notes = Join-Path $root "releases\$tag.md"
+    $notes = Join-Path $root "releases\v$version.md"
     if (!(Test-Path -LiteralPath $notes)) { throw 'Add release notes before publishing.' }
     $lines = (& git.exe ls-files -- '*.cs' '*.xaml' | ForEach-Object { [IO.File]::ReadAllLines((Join-Path $root $_)).Length } | Measure-Object -Sum).Sum
     $body = [IO.File]::ReadAllText($notes) + [Environment]::NewLine + "Source revision $Revision. C# and XAML lines including tests: $lines." + [Environment]::NewLine
