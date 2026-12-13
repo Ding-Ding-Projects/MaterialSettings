@@ -197,7 +197,7 @@
   function canvas() {
     return heading(t('Canvas','設計畫布'),t('The desktop and guide share a three-slider mark, a green selection color and a landscape illustration. The desktop layout keeps categories on the left and setting details on the right.','桌面程式同指南都採用三條滑桿標誌、綠色選取狀態同山景插圖。桌面版左邊係分類，右邊係設定詳情。')) +
       '<a href="' + repo + '/tree/' + escape(revision) + '/design">' + t('Browse design sources','睇設計原檔') + '</a>' +
-      (images.length ? images.map(im => `<figure><a href="${escape(im.src)}"><img loading="lazy" src="${escape(im.src)}" alt="${escape(im.alt)}"></a><figcaption>${escape(im.title)}</figcaption></figure>`).join('') :
+      (images.length ? '<h2>' + t('Running desktop screens','桌面程式實際畫面') + '</h2><p>' + t('These original images show a read-only build. The controls in each image are illustrations here.','以下原圖來自唯讀模式，圖中嘅控制項只供參考。') + '</p>' + images.map(im => `<figure><a href="${escape(im.src)}"><img loading="lazy" src="${escape(im.src)}" alt="${escape(im.alt)}"></a><figcaption>${escape(im.title)}</figcaption></figure>`).join('') :
         '<p>' + t('No reviewed board images are included in this edition.','呢個版本未有經審閱嘅畫板圖片。') + '</p>');
   }
   const index = [

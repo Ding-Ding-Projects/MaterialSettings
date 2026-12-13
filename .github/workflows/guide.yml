@@ -1,0 +1,127 @@
+name: Publish the field guide
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'guide/**'
+      - 'docs/**'
+      - 'src/MaterialSettings/Catalog/**'
+      - 'src/MaterialSettings/MaterialSettings.csproj'
+      - 'tools/GuideCompiler/**'
+      - 'evidence/gallery.json'
+      - '.github/workflows/guide.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: field-guide
+  cancel-in-progress: false
+jobs:
+  compose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compile the guide from the desktop catalog and full articles
+        shell: cmd
+        run: build.bat /s --docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-static-output
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Retain available build receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-build-receipts
+          path: |
+            artifacts/build.json
+            _site/version.json
+          if-no-files-found: warn
+  pages:
+    needs: compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
+  cloudflare:
+    needs: compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-static-output
+          path: _site
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install the pinned Pages client
+        run: npm install --prefix "$RUNNER_TEMP/cloud-client" --no-fund --no-audit --ignore-scripts wrangler@4.173.1
+      - name: Deploy the same files to Cloudflare Pages
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_LOG: error
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import {spawnSync} from 'node:child_process'
+          import fs from 'node:fs'
+          const token = process.env.CLOUDFLARE_API_TOKEN
+          if (!token) throw Error('The required Cloudflare Pages organization secret is unavailable.')
+          const project = 'materialsettings-ding-ding-projects'
+          async function request(path, method = 'GET', data = undefined) {
+            const response = await fetch('https://api.cloudflare.com/client/v4' + path, {
+              method, headers: {authorization: 'Bearer ' + token, 'content-type':'application/json'},
+              body:data ? JSON.stringify(data) : undefined, signal:AbortSignal.timeout(30000)
+            })
+            const json = await response.json()
+            if (!response.ok || !json.success) {
+              const code = Number(json.errors?.[0]?.code) || 0
+              throw Error('Cloudflare returned HTTP ' + response.status + ' / code ' + code)
+            }
+            return json.result
+          }
+          const accounts = await request('/accounts?per_page=2')
+          if (accounts.length !== 1) throw Error('One authorized Pages account is required.')
+          const account = accounts[0].id
+          const prefix = '/accounts/' + account + '/pages/projects'
+          const projects = await request(prefix + '?per_page=100')
+          if (!projects.some(p => p.name === project)) {
+            await request(prefix, 'POST', {name:project, production_branch:'main'})
+          }
+          const client = process.env.RUNNER_TEMP + '/cloud-client/node_modules/.bin/wrangler'
+          const run = spawnSync(client,['pages','deploy','_site','--project-name',project,'--branch','main',
+            '--commit-hash',process.env.GITHUB_SHA,'--commit-message','Publish field guide'],{
+            env:{...process.env,CLOUDFLARE_ACCOUNT_ID:account}, stdio:'pipe', timeout:240000
+          })
+          if (run.status !== 0) throw Error('Pages upload did not complete, exit ' + run.status)
+          const deployment = (await request(prefix + '/' + project)).canonical_deployment
+          if (!deployment || deployment.latest_stage?.status !== 'success') throw Error('Production deployment not confirmed.')
+          const url = 'https://' + project + '.pages.dev/'
+          const version = await (await fetch(url+'version.json?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(30000)})).json()
+          if (version.revision !== process.env.GITHUB_SHA) throw Error('Live revision differs.')
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 'Verified guide: ' + url + '\n')
+          JS

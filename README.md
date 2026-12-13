@@ -1,25 +1,75 @@
 # Material Settings
 
-An independent Windows 11 settings workspace built with C#, .NET 10 and WPF. The project follows the organization of Windows Settings and uses a Material Design 3 visual language.
+A Windows 11 settings workspace in **C# and WPF**, with a Material Design 3 interface. Search in English or Cantonese, pin the settings you use most and compare a setting with a proposed change before applying it.
 
-**In development.** Home and the eleven Windows 11 categories share a searchable, bilingual index. The desktop includes native controls, read-only diagnostics and explicit links to Windows-managed tasks. Full Windows Settings parity is still being evaluated.
+[Download the latest build](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/latest) · [Read the field guide](https://ding-ding-projects.github.io/MaterialSettings/) · [Check native coverage](docs/platform/README.md) · [View the screenshot gallery](https://ding-ding-projects.github.io/MaterialSettings/#canvas)
 
-## Build and run on Windows
+![The main window in light mode with quick controls, theme choices and pinned settings](evidence/screens/home.png)
 
-Open PowerShell at the repository root and run this command.
+## Start here
+
+Choose **MaterialSettings.exe** for a self-contained x64 desktop build. Choose **Setup.exe** for the per-user installer. On first run, choose English, Hong Kong Cantonese or both, then choose a theme and pin settings. The desktop program runs locally.
+
+To explore without changing Windows settings, open PowerShell in the download folder and run the following command.
+
+```powershell
+.\MaterialSettings.exe --read-only
+```
+
+Read-only mode masks personal information, suppresses selected device queries and prevents Windows actions. You can still change local workspace preferences.
+
+## Try a workflow
+
+| Task | Steps |
+| --- | --- |
+| Find an input setting | Press **Ctrl+K**, type **mouse wheel** or **滑鼠** and choose a result. |
+| Review an adjustment | Open **System → Sound**, move the volume slider and compare the proposed and confirmed values. Choose **Apply** to submit. |
+| Check data usage | Open **Network & internet → Advanced network settings → Data usage** and compare one, seven or thirty days. |
+| Compare colors | Open **Personalization → Colors**, enter a six-digit hex color and compare text and background contrast. Previewing never applies a Windows theme. |
+| Work across pages | Press **Ctrl+T** to choose a tab and **Ctrl+Tab** to switch. Use **Alt+Left** to go back or **F5** to refresh a reading. |
+| Change the workspace | Press **Ctrl+,** for preferences or **F1** for help and keyboard shortcuts. |
+
+## What works inside the workspace
+
+Home and eleven categories lead to **220 internal detail pages**, including 97 nested destinations. The shared setting service has **54 definitions across 15 pages**. Separate panels cover displays, desktop backgrounds, radio switches, audio sessions and printers. Other pages combine live observations, task guidance and explicit handoffs to Windows.
+
+**Full Windows Settings parity is incomplete.** Activation, sign-in, enrollment, advanced recovery and many other operations still open the official Windows interface. Availability varies by device, Windows edition and management policy. Material Settings is independent of Microsoft and leaves the built-in Settings application and protocol handler in place.
+
+## Screens from the desktop build
+
+| First run | System |
+| --- | --- |
+| ![First-run language selection](evidence/screens/welcome.png) | ![System category and device links](evidence/screens/system.png) |
+| **Bilingual personalization** | **Help in Cantonese** |
+| ![Personalization in dark mode](evidence/screens/personalization.png) | ![Keyboard help in Hong Kong Cantonese](evidence/screens/help.png) |
+
+<details>
+<summary>Home and navigation at 360 pixels</summary>
+
+<img src="evidence/screens/narrow-home.png" alt="Single column Home" width="300"> <img src="evidence/screens/narrow-drawer.png" alt="Scroll the navigation drawer at narrow width" width="300">
+
+</details>
+
+Screens came from the running WPF assembly in a private read-only session. [Source, times, screen sizes and original hashes](evidence/provenance.json) document each image.
+
+## Build on Windows
 
 ```powershell
 .\build.bat --run
 ```
 
-The script checks for the .NET 10 SDK, offers Chocolatey setup if required, restores packages, builds the solution and opens the app after a successful build. An interactive bootstrap may ask for Windows elevation. Use `build.bat /s` for a build without launching the window or asking for installation consent.
+The script checks the .NET 10 SDK, offers Chocolatey setup if needed, restores packages and builds the solution. Windows may ask for consent to install missing tools. Silent mode stops if setup needs consent.
 
-Use the first-run guide to choose your app language, theme and shortcuts. Press **Ctrl+K** to find a setting or **Ctrl+P** to search commands. Open **Preferences** to change these choices. For a session that prevents Windows changes and hides personal data, use the executable with `--read-only`.
+| Command | Result |
+| --- | --- |
+| `build.bat /s --test` | Build and run the local checks |
+| `build.bat /s --portable` | Self-contained Windows x64 executable |
+| `build.bat /s --docs` | Interactive field guide in `_site` |
+| `build.bat /s --pdf --companions` | Phone PDF, offline Guide and source-carrying Builder |
+| `build-installer.bat /s --package-only` | Create and validate the installer and feed locally |
 
-## Project notes
+Maintainers can run `build-installer.bat` without `--package-only` to publish a new version from the verified public main branch. The local release path requires the GitHub CLI and an unused tag. Regular contributors should use the local packaging option.
 
-- [Delivery checklist](ROADMAP.md)
-- [Engineering handoff](HANDOFF.md)
-- [Privacy and control boundaries](docs/architecture/controls.md)
+## Project records
 
-Material Settings is independent of Microsoft. It does not replace the built-in Settings application, register itself as its protocol handler, or collect sign-in details.
+[Verification](docs/workspace/verification.md) · [Control boundaries](docs/architecture/controls.md) · [Prepared wiki](docs/wiki/README.md) · [Delivery checklist](ROADMAP.md) · [Engineering handoff](HANDOFF.md)
