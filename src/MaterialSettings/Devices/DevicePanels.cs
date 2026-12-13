@@ -37,7 +37,13 @@ public static class DevicePanels
                 "私隱或唯讀模式會隱藏裝置資料。"))));
 
         var panel = new DeviceView(pageId, text, notify, readOnly);
-        return panel.Render(heading, narrow);
+        var inventory = panel.Render(heading, narrow);
+        if (pageId is "network-status" or "network-data-usage")
+        {
+            var usage = new ProfileUsagePanel(text, narrow, pageId == "network-data-usage");
+            return Stack(usage.Render(), inventory);
+        }
+        return inventory;
     }
 }
 
