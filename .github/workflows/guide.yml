@@ -108,8 +108,15 @@ jobs:
           if (accounts.length !== 1) throw Error('One authorized Pages account is required.')
           const account = accounts[0].id
           const prefix = '/accounts/' + account + '/pages/projects'
-          const projects = await request(prefix + '?per_page=100')
-          if (!projects.some(p => p.name === project)) {
+          let exists = false
+          for (let page = 1; page <= 100; ++page) {
+            const projects = await request(prefix + '?page=' + page + '&per_page=10')
+            if (!Array.isArray(projects)) throw Error('Invalid project list.')
+            if (projects.some(p => p.name === project)) { exists = true; break }
+            if (projects.length < 10) break
+            if (page === 100) throw Error('Project listing exceeded the review limit.')
+          }
+          if (!exists) {
             await request(prefix, 'POST', {name:project, production_branch:'main'})
           }
           const client = process.env.RUNNER_TEMP + '/cloud-client/node_modules/.bin/wrangler'
@@ -118,10 +125,20 @@ jobs:
             env:{...process.env,CLOUDFLARE_ACCOUNT_ID:account}, stdio:'pipe', timeout:240000
           })
           if (run.status !== 0) throw Error('Pages upload did not complete, exit ' + run.status)
-          const deployment = (await request(prefix + '/' + project)).canonical_deployment
-          if (!deployment || deployment.latest_stage?.status !== 'success') throw Error('Production deployment not confirmed.')
           const url = 'https://' + project + '.pages.dev/'
-          const version = await (await fetch(url+'version.json?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(30000)})).json()
-          if (version.revision !== process.env.GITHUB_SHA) throw Error('Live revision differs.')
+          let verified = false
+          for (const delay of [0, 3000, 8000, 16000, 30000, 45000]) {
+            if (delay) await new Promise(resolve => setTimeout(resolve, delay))
+            const deployment = (await request(prefix + '/' + project)).canonical_deployment
+            if (deployment?.latest_stage?.status !== 'success') continue
+            try {
+              const live = await fetch(url+'version.json?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(12000)})
+              if (live.ok && (await live.json()).revision === process.env.GITHUB_SHA) {
+                verified = true
+                break
+              }
+            } catch { /* Allow bounded propagation before checking again. */ }
+          }
+          if (!verified) throw Error('Live project revision was not confirmed.')
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 'Verified guide: ' + url + '\n')
           JS
