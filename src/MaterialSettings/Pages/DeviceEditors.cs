@@ -88,8 +88,14 @@ public partial class MainWindow
             FrameworkElement editor;
             if (setting.Choices != null)
             {
-                editor = Combo(title, setting.Choices.Select((c,i)=>T(c,setting.ChoicesCantonese![i])).ToList(),
-                    value, async v=>await Change(v));
+                editor = PendingChoice.Create(setting.Id, value, title,
+                    setting.Choices.Select((c,i)=>T(c,setting.ChoicesCantonese![i])).ToList(),
+                    T("Apply","套用"), draft =>
+                    {
+                        result.Text = draft == value ? Format(value) :
+                            T("Current","目前") + "  " + Format(value) + "   ·   " + T("Proposed","建議") + "  " + Format(draft);
+                    }, Change, _narrow);
+                if (!_narrow) editor.Width = 315;
             }
             else if (timeout)
             {

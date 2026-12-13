@@ -122,6 +122,19 @@ internal sealed class WindowChecks(MainWindow window, string output)
                 await NavigateThroughSearch(id,entry.Title);
                 await Snapshot(id);
             }
+            await NavigateThroughSearch("colors",DirectoryIndex.Resolve("colors").Title);
+            var color=Find<TextBox>("PreviewAccent");
+            var status=Find<TextBlock>("PreviewStatus");
+            color.Text="#GG0000";
+            await Settle(90);
+            Assert(status.Text.Contains("six hexadecimal")||status.Text.Contains("六位十六進制"),"Color rejected");
+            color.Text="#176746";
+            await Settle(100);
+            Assert(status.Text.Contains('#')&&!status.Text.Contains("six hexadecimal")&&!status.Text.Contains("六位十六進制"),"Valid color rendered");
+            await Snapshot("colors");
+            await NavigateThroughSearch("network-data-usage",DirectoryIndex.Resolve("network-data-usage").Title);
+            Assert(!Walk(window).OfType<FrameworkElement>().Any(el=>AutomationProperties.GetAutomationId(el)=="NetworkUsageRefresh"),
+                "Private session omits usage query controls");
             await Invoke("Nav.home");
             if (args.Contains("--matrix"))
             {
@@ -143,6 +156,7 @@ internal sealed class WindowChecks(MainWindow window, string output)
             AssertId("Heading","Home"); await Snapshot("resumed"); return;
         }
         await CheckAssistiveRange();
+        await CheckPendingChoice();
         await Snapshot("welcome");
         await Invoke("Language.Bilingual");
         await Snapshot("language");
@@ -187,6 +201,29 @@ internal sealed class WindowChecks(MainWindow window, string output)
         await Snapshot("preferences");
         await Invoke("Nav.home");
         await Snapshot("complete");
+    }
+
+    private async Task CheckPendingChoice()
+    {
+        int writes=0, pending=0;
+        var editor=Presentation.PendingChoice.Create("test-choice",0,"Routing",["Focus","Hybrid","Pointer"],
+            "Apply",n=>pending=n,n=>{ writes++; return Task.CompletedTask; },true);
+        var layer=(Grid)_root;
+        layer.Children.Add(editor);
+        try
+        {
+            await Settle(55);
+            var picker=(ComboBox)editor.Children[0];
+            var apply=(Button)editor.Children[1];
+            picker.SelectedIndex=1;
+            Assert(pending==1 && writes==0 && apply.IsEnabled,"Choosing an option only previews the setting");
+            picker.SelectedIndex=0;
+            Assert(pending==0 && writes==0 && !apply.IsEnabled,"Returning to the current setting cancels the proposal");
+            picker.SelectedIndex=2;
+            await Invoke("Apply.test-choice",80);
+            Assert(writes==1 && pending==2,"Explicit Apply submits the selected choice exactly once");
+        }
+        finally { layer.Children.Remove(editor); }
     }
 
     private async Task CheckAssistiveRange()

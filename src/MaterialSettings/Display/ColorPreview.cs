@@ -56,6 +56,7 @@ internal static class ColorPreview
         var current = available ? Hex(tones[3]) : null;
         var accentLabel = ui.T("Preview accent · #RRGGBB", "預覽輔色 · #RRGGBB");
         var accent = Input(accentLabel, 32);
+        AutomationProperties.SetAutomationId(accent, "PreviewAccent");
         accent.Text = current ?? Hex(choices[0]);
         var swatches = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
         var chips = new List<(Color Color, Button Button)>();
@@ -116,6 +117,7 @@ internal static class ColorPreview
         custom.Children.Add(surface);
         var example = new StackPanel();
         var status = Note("");
+        AutomationProperties.SetAutomationId(status, "PreviewStatus");
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
 
         void Render()

@@ -19,6 +19,7 @@ internal static class Program
             CheckCatalog();
             CheckWallpaper();
             CheckPermissions();
+            CheckUsageAndContrast();
             CheckSearch();
             CheckPreferences();
             CheckWords();
@@ -34,6 +35,34 @@ internal static class Program
     {
         if(!yes) throw new InvalidOperationException("FAILED: " + description);
         _count++;
+    }
+
+    private static void CheckUsageAndContrast()
+    {
+        var change=new DateTimeOffset(2026,11,1,1,37,0,TimeSpan.FromHours(-5));
+        foreach (var days in new[]{1,7,30})
+        {
+            var range=Devices.UsageWindow.ForDays(change,days);
+            Check(range.Hours==days*24 && range.End.Offset==TimeSpan.Zero && range.End.Minute==0 &&
+                range.End.Hour==6 && range.End<=change,"whole elapsed hours including a daylight change");
+        }
+        bool invalid=false;
+        try { Devices.UsageWindow.ForDays(change,2); }
+        catch(ArgumentOutOfRangeException) { invalid=true; }
+        Check(invalid,"only supported usage periods");
+        var black=System.Windows.Media.Colors.Black;
+        var white=System.Windows.Media.Colors.White;
+        Check(Math.Abs(Display.ColorContrast.Ratio(black,white)-21)<.0001,"black and white contrast");
+        Check(Display.ColorContrast.Ratio(white,white)==1,"identical color contrast");
+        Check(Display.ColorContrast.On(white)==black && Display.ColorContrast.On(black)==white,
+            "legible selected text");
+        Check(Display.ColorContrast.TryParse("#176746",out var color) && Display.ColorContrast.Hex(color)=="#176746",
+            "opaque accent round trip");
+        foreach(var input in new[]{"","fff","#fff","#abcde0FF","#FG0123"," 123456","1234567"})
+            Check(!Display.ColorContrast.TryParse(input,out _),"invalid color rejected");
+        foreach(string id in new[]{"mouse-wheel-routing","touch-contact-visualization","mouse-acceleration-mode"})
+            Check(DeviceControls.All.Single(c=>c.Id==id) is { Minimum:0, Maximum:2, Choices.Length:3 },
+                "preserve all three choices for "+id);
     }
 
     private static void CheckCatalog()
@@ -212,6 +241,16 @@ internal static class Program
         var updates=await Task.Run(()=>InstalledInventory.Updates(20)).WaitAsync(TimeSpan.FromSeconds(20));
         Check(updates.Count <= 20 && updates.All(row=>row.Date==null || row.Date.Value.Offset==TimeSpan.Zero),"bounded update history");
         Console.WriteLine("Read local packages and update history without exporting records.");
+        var network=await Task.Run(Devices.ProfileSnapshot.Current).WaitAsync(TimeSpan.FromSeconds(15));
+        if (network!=null)
+        {
+            using var limit=new CancellationTokenSource(TimeSpan.FromSeconds(16));
+            var usage=await Devices.ProfileUsage.ReadAsync(network.Profile,
+                Devices.UsageWindow.ForDays(DateTimeOffset.UtcNow,1),limit.Token).WaitAsync(limit.Token);
+            Console.WriteLine(usage==null?"Usage history unavailable.":"Read local usage totals without exporting network data.");
+            if (usage!=null) Check(usage.HoursReturned is >0 and <=24 && usage.Sent>=0 && usage.Received>=0,
+                "bounded usage records");
+        }
         var radios=await DeviceRadios.ReadAsync().WaitAsync(TimeSpan.FromSeconds(5));
         Console.WriteLine($"Radio readings available: {radios.Count(x=>x.Enabled.HasValue)}");
     }
