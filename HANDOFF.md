@@ -18,6 +18,16 @@ The 54 shared control definitions are reused across 21 pages. Additional editors
 
 A branch update or manual workflow produces a unique normal release. Branch deletion events cannot publish an extra package. The Builder from build 12 verified its 183 bundled files and compiled without a separate checkout. A waiting build was cancelled without interrupting the active one. Only the latest main revision is eligible to become the default download. The package job builds the offline companions and PDF with `build.bat /s --pdf --companions` and the self-contained desktop and Squirrel files with `build-installer.bat /s --package-only`. Publication checks source identities, hashes and uploaded metadata. A maintainer can also publish a new unused project version from a clean, synchronized main checkout with `build-installer.bat`. The scripts never request publication from the bundled snapshot.
 
+## Published build 14
+
+[Version 0.1.0 build 14](https://github.com/Ding-Ding-Projects/MaterialSettings/releases/tag/v0.1.0-build.14.1) targets `a309c35ed1094aedd2ffb4857895b7b7b2cc4552`. The [release workflow](https://github.com/Ding-Ding-Projects/MaterialSettings/actions/runs/49098621610) and [publication review](https://github.com/Ding-Ding-Projects/MaterialSettings/actions/runs/49098621609) passed. The release was neither a draft nor a prerelease.
+
+- All eight files were downloaded and matched their published sizes and SHA-256 values. The seven payloads also matched the downloadable checksums. The application inside the full installer package matched the portable executable byte for byte. The installer feed passed its size and SHA-1 checks.
+- The downloaded WPF executable opened on a separate desktop and closed normally. All four 32-pixel shell icons matched the project artwork. The executables are unsigned.
+- The downloaded offline Guide opened Home, Display, a full article and the wiki. The Builder verified 199 source files and built the workspace with no Git checkout in 24.9 seconds. A queued build was cancelled without interrupting the active build. The Builder produced a verified installer and feed in 71.4 seconds using local package-only mode. Both jobs returned exit code 0.
+- The downloaded 360 × 640 point PDF has 296 pages, 1,019 link annotations and 259 distinct internal destinations. All 220 tasks and all 26 articles, including the four wiki pages, matched the source inventory.
+- No matching installation or updater was present. A local package build does not prove installation, repair, upgrade, removal or rollback. The current physical monitor identity remained unavailable for mode validation.
+
 ## Next work
 
 1. Verify a supported, explicitly approved device change and its restoration before reporting hardware mutation proof. Display compatibility uses only the test flag. A missing monitor identity must stay unavailable.
